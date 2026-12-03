@@ -384,6 +384,7 @@ class Reader:
             return None
         # Reserve and B-team objects can have their own team UID while sharing
         # a separately identified club object.
+        club_uid = self.u32(club + ENTITY_UID)
         cino = self.ptr(club + CLUB_CINO)
         cint = self.ptr(club + CLUB_CINT)
         competition = self.ptr(address + TEAM_COMP)
@@ -403,6 +404,7 @@ class Reader:
             "short_name": self.fm_string_at(club + CLUB_NAME_SHORT),
             "address": hex(address),
             "club_address": hex(club),
+            "club_uid": int(club_uid) if club_uid and int(club_uid) > 0 else None,
             "competition": self.competition(competition) if competition else None,
             "stadium": self.fm_string_at(stadium + STADIUM_NAME) if stadium else None,
             "manager_address": hex(self.ptr(address + TEAM_MANAGER) or 0),
