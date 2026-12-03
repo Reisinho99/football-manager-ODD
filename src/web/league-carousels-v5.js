@@ -9,6 +9,8 @@
   let signature = "";
   let drag = null;
   let suppressClick = false;
+  let overviewScrollTop = 0;
+  let detailSignature = "";
   const originalRenderFixtures = renderFixtures;
   const chronological = (a, b) =>
     String(a.fixture_date || "").localeCompare(String(b.fixture_date || ""))
@@ -48,6 +50,40 @@
       track.scrollLeft = scrollPositions.get(track.dataset.leagueCarousel) || 0;
     });
   }
+  function renderMatchDetail() {
+    const root = $("#fixtures");
+    const match = filteredMatches().find((item) => matchKey(item) === app.selectedMatch);
+    if (!match) {
+      app.selectedMatch = null;
+      detailSignature = "";
+      return renderOverview();
+    }
+    const marketKey = matchKey(match);
+    const sig = JSON.stringify([
+      marketKey, app.pricingMode, Boolean(app.state?.betting_ready),
+      match.fixture_date, match.kickoff_time, match.home?.name, match.away?.name,
+      match.market_phase, match.casino_1x2, match.fair_1x2,
+      match.odds_movement, match.historical_result,
+      [...app.favoriteTeamIds].sort(), app.selections.map(keyOf).sort(),
+    ]);
+    root.hidden = false;
+    $("#championship-content").hidden = true;
+    if (root.classList.contains("league-carousel-detail") && detailSignature === sig) return;
+    detailSignature = sig;
+    root.classList.remove("league-carousel-overview", "detail-view");
+    root.classList.add("league-carousel-detail");
+    const competition = escapeHtml(String(match.competition_name || ""));
+    root.innerHTML = `<div class="league-detail-navigation">
+       <button type="button" class="league-detail-back" data-league-back>← Voltar aos campeonatos</button>
+       <strong>${competition}</strong>
+      </div>
+      <section class="league-detail-match">
+        ${fixtureRow(match)}
+        <section class="inline-market" id="${fixtureMarketPanelId(marketKey)}" data-inline-market="${escapeHtml(marketKey)}" aria-busy="true"></section>
+      </section>`;
+    root.scrollTop = 0;
+    renderIcons();
+  }
   function renderOverview() {
     const root = $("#fixtures");
     const championship = $("#championship-content");
@@ -71,7 +107,7 @@
     ]);
     root.hidden = false;
     championship.hidden = true;
-    root.classList.remove("detail-view");
+    root.classList.remove("detail-view", "league-carousel-detail");
     if (signature === sig && root.classList.contains("league-carousel-overview")) return;
     signature = sig;
     saveScroll(root);
@@ -102,6 +138,7 @@
       </section>`;
     }).join("") || `<div class="market-empty"><i data-lucide="calendar-x"></i><span>${uiText("betting.no_matches")}</span></div>`;
     root.classList.add("league-carousel-overview");
+    root.scrollTop = overviewScrollTop;
     restoreScroll(root);
     renderIcons();
   }
@@ -113,15 +150,7 @@
       return originalRenderFixtures(...args);
     }
     if (!app.selectedMatch) return renderOverview();
-    signature = "";
-    $("#fixtures").classList.remove("league-carousel-overview");
-    // Match details reuse the original complete market layout and handlers.
-    originalRenderFixtures(...args);
-    if (!$("#fixtures").querySelector(".fixture-row.selected")) {
-      app.fixtureRenderLimit = Math.max(24, filteredMatches().length);
-      app.fixtureRenderSignature = null;
-      originalRenderFixtures(...args);
-    }
+    return renderMatchDetail();
   };
 
   function init() {
@@ -165,12 +194,23 @@
         event.preventDefault(); event.stopImmediatePropagation();
         return;
       }
-      const row = event.target.closest(".fixture-row");
-      if (!row || event.target.closest(".quick-choice, [data-team-card], [data-favorite-team], [data-selection], [data-market-toggle], [data-market-tab], [data-favorite-market]")) return;
+      const back = event.target.closest("[data-league-back]");
+      if (back) {
+        app.selectedMatch = null;
+        signature = "";
+        detailSignature = "";
+        renderFixtures();
+        renderInlineMarket();
+        event.preventDefault(); event.stopImmediatePropagation();
+        return;
+      }
+      const row = event.target.closest(".league-carousel-overview .fixture-row");
+      if (!row || event.target.closest(".quick-choice, [data-team-card], [data-favorite-team], [data-selection]")) return;
       const selected = row.dataset.match;
       if (!selected) return;
-      app.selectedMatch = app.selectedMatch === selected ? null : selected;
-      app.fixtureRenderSignature = null;
+      overviewScrollTop = root.scrollTop;
+      app.selectedMatch = selected;
+      detailSignature = "";
       renderFixtures();
       renderInlineMarket();
       const match = selectedMatch();
@@ -180,8 +220,9 @@
     root.addEventListener("scroll", (event) => {
       const track = event.target.closest?.("[data-league-carousel]");
       if (track) scrollPositions.set(track.dataset.leagueCarousel, track.scrollLeft);
+      else if (event.target === root && root.classList.contains("league-carousel-overview")) overviewScrollTop = root.scrollTop;
     }, true);
-    document.addEventListener("fmodd:localechange", () => { signature = ""; });
+    document.addEventListener("fmodd:localechange", () => { signature = ""; detailSignature = ""; });
     // The original boot may have started before this optional module loaded.
     if ($("#page-betting") && app.state?.data_scope_id && !app.selectedMatch) renderFixtures();
   }
