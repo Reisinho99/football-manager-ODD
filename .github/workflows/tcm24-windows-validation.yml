@@ -44,6 +44,10 @@ jobs:
         run: python scripts/build_rust_native.py
       - name: Build C++ hook DLL
         run: python scripts/build_cpp_hook_core.py
+      - name: Smoke-test real FMODD server import (no game connection)
+        run: |
+          $env:PYTHONPATH = "src"
+          python -c "import fm_odds_web; print('FMODD server imported successfully')"
       - name: Save native build artifacts for inspection
         if: success()
         uses: actions/upload-artifact@v4
