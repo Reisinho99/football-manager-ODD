@@ -1,0 +1,356 @@
+/*
+ * FMODD Visual Upgrade 1.0 — presentation-only enhancement layer.
+ * No interaction, DOM structure, market calculation, or account state changes.
+ * Design principles: compact football data, restraint, accessible contrast,
+ * shared spacing rhythm, original green/gold FMODD identity.
+ */
+
+:root {
+  --vu-canvas:#f1f5f2;
+  --vu-surface:#fff;
+  --vu-line:#dce7df;
+  --vu-line-soft:#ebf0ec;
+  --vu-ink:#172e26;
+  --vu-secondary:#667a70;
+  --vu-green:#1e7050;
+  --vu-mint:#e7f4ec;
+  --vu-focus:#e4b74d;
+}
+
+html:not([data-theme="dark"]) {
+  --canvas:var(--vu-canvas);
+  --line:var(--vu-line);
+  --ink:var(--vu-ink);
+  --muted:var(--vu-secondary);
+  --green:#123d32;
+  --green-2:var(--vu-green);
+  --mint:var(--vu-mint);
+}
+
+body { text-rendering:optimizeLegibility; }
+button, input, select, textarea { font-variant-numeric:tabular-nums; }
+button { transition:background-color .14s ease,border-color .14s ease,color .14s ease,box-shadow .14s ease; }
+:where(button,input,select,textarea,a):focus-visible {
+  outline:2px solid #d59d2d;
+  outline-offset:2px;
+}
+:where(button):disabled { transition:none; }
+
+.app-shell { padding:16px 18px; }
+.topbar {
+  min-height:74px;
+  padding:13px 20px;
+  border:1px solid #ffffff1b;
+  border-radius:8px;
+  background:#113e31;
+  box-shadow:0 2px 6px #102e2610;
+}
+.brand { letter-spacing:-.3px; gap:9px; }
+.brand-mark { border-radius:6px; box-shadow:inset 0 -2px 0 #00000014; }
+.brand small { letter-spacing:.01em; }
+.topbar-center { gap:10px; }
+.topbar-center strong { font-weight:700; font-variant-numeric:tabular-nums; }
+#top-save-name { font-weight:600; }
+.top-actions { gap:8px; }
+.top-action {
+  min-height:40px;
+  padding:0 12px;
+  border-radius:5px;
+  border-color:#ffffff30;
+  background:#ffffff0b;
+  font-weight:600;
+}
+.top-action:not(:disabled):hover { background:#ffffff1a; border-color:#ffffff59; }
+.wallet-action {
+  border-color:#e4b74d5e;
+  background:#e4b74d14;
+}
+.wallet-action strong { color:#f9d570; letter-spacing:.02em; }
+
+.main-sidebar {
+  background:#102f28;
+  border-right:1px solid #ffffff14;
+  box-shadow:3px 0 12px #0f332019;
+}
+.main-sidebar nav button {
+  min-height:44px;
+  border-radius:6px;
+  font-weight:600;
+}
+.main-sidebar nav button:hover { background:#ffffff16; }
+.main-sidebar nav button.active {
+  background:#e6b74b;
+  color:#193b2e;
+  box-shadow:inset 0 -2px 0 #00000012;
+}
+.main-sidebar nav svg { stroke-width:1.9; }
+.sidebar-toggle { border-radius:6px; }
+
+#page-betting .toolbar {
+  gap:10px;
+  margin:13px 0 12px;
+  min-height:52px;
+  padding:9px 13px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:8px;
+}
+#page-betting .segmented, #page-betting .mode-toggle {
+  background:#edf2ee;
+  padding:3px;
+  border:1px solid #e4ebe6;
+  border-radius:6px;
+}
+#page-betting .segmented button, #page-betting .mode-toggle button {
+  min-height:30px;
+  padding:4px 11px;
+  border-radius:4px;
+  font-weight:600;
+}
+#page-betting .segmented button.active, #page-betting .mode-toggle button.active {
+  background:#176647;
+  color:#fff;
+  box-shadow:0 1px 3px #153d3023;
+}
+#page-betting .search {
+  height:38px;
+  border-radius:5px;
+  border-color:#d4dfd8;
+  background:#fbfdfb;
+  transition:border-color .15s,box-shadow .15s;
+}
+#page-betting .search:focus-within { border-color:#548c72; box-shadow:0 0 0 3px #1f78531b; }
+#page-betting .search input { font-size:13px; }
+#page-betting .results-button { border-radius:5px; }
+#page-betting .workspace {
+  gap:12px;
+  grid-template-columns:190px minmax(580px,1fr) 292px;
+}
+
+#page-betting :is(.competition-rail,.event-panel,.betslip) {
+  border:1px solid var(--vu-line);
+  border-radius:8px;
+  background:var(--surface);
+  box-shadow:0 1px 2px #09291e08;
+}
+#page-betting .competition-rail { overflow:hidden; }
+#page-betting .rail-heading {
+  min-height:52px;
+  align-items:center;
+  padding:14px 14px 12px;
+  border-bottom-color:var(--vu-line-soft);
+  color:#1e362b;
+  font-weight:700;
+}
+#page-betting .rail-heading small { font-weight:600; color:#78887f; }
+#competition-list { padding:7px; }
+#competition-list :is(.competition-item,button) { transition:background-color .14s,color .14s; }
+#competition-list .competition-item {
+  min-height:38px;
+  padding:9px 10px;
+  border-radius:5px;
+  color:#40584b;
+  font-weight:600;
+}
+#competition-list .competition-item.active {
+  color:#15563d;
+  background:#e4f2e9;
+  font-weight:700;
+}
+#competition-list .competition-item:hover { background:#f0f7f2; }
+
+#page-betting .panel-heading {
+  min-height:72px;
+  padding:14px 17px;
+  border-bottom-color:var(--vu-line-soft);
+}
+#page-betting .panel-heading h1 {
+  font-size:17px;
+  font-weight:700;
+  letter-spacing:-.025em;
+  color:#203a2e;
+}
+#page-betting .panel-heading p { color:#7a8a80; font-size:13px; }
+#page-betting .panel-heading-actions { gap:6px; }
+#page-betting .panel-heading-actions .refresh-button {
+  min-height:31px;
+  border-color:#d4e5da;
+  border-radius:5px;
+  color:#2b654c;
+  background:#f2f8f3;
+  font-weight:650;
+}
+#page-betting .panel-heading-actions .refresh-button:not(:disabled):hover {
+  background:#e5f1e8;
+  border-color:#afcbb9;
+}
+#page-betting .market-note { background:#f0f5f1; border-radius:4px; color:#5f786a; }
+
+#page-betting .date-heading {
+  min-height:32px;
+  padding:8px 16px;
+  background:#f2f7f3;
+  border-bottom:1px solid #e4ede7;
+  color:#235941;
+  font-weight:700;
+}
+#page-betting .date-group { border-bottom-color:#e2ebe5; }
+#page-betting .fixture-row {
+  min-height:51px;
+  grid-template-columns:minmax(120px,1fr) minmax(235px,1.7fr) repeat(3,minmax(56px,68px));
+  gap:7px;
+  padding:8px 13px;
+  border-top:1px solid #eff3f0;
+  transition:background-color .13s ease;
+}
+#page-betting .fixture-row:hover { background:#f6faf7; }
+#page-betting .fixture-row.selected,
+#page-betting .fixtures.detail-view .fixture-row.selected {
+  background:#eaf5ee;
+  box-shadow:inset 3px 0 0 #267453;
+}
+#page-betting .competition-name { color:#688075; font-weight:500; }
+#page-betting .teams { color:#20342b; font-weight:700; }
+#page-betting .team-name-card { font-weight:700; text-decoration:none; }
+#page-betting .team-name-card:hover { color:#157049; }
+#page-betting .versus { color:#9baa9f; font-weight:500; }
+#page-betting .fixture-club-crest {
+  width:19px;
+  height:19px;
+  flex:0 0 19px;
+  margin-inline-end:5px;
+}
+#page-betting .favorite-team { opacity:.76; }
+#page-betting .favorite-team:hover,
+#page-betting .favorite-team.active { opacity:1; }
+
+#page-betting .odds-button {
+  min-height:37px;
+  border:1px solid #d3e2d9;
+  border-radius:5px;
+  background:#f4f8f5;
+  color:#244638;
+  font-weight:750;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.01em;
+}
+#page-betting .odds-button:not(:disabled):hover {
+  background:#e6f3eb;
+  border-color:#72af8b;
+  color:#155437;
+}
+#page-betting .odds-button.chosen {
+  background:#176b4d;
+  border-color:#176b4d;
+  color:white;
+  box-shadow:inset 0 -2px 0 #093c2b45;
+}
+#page-betting .odds-button:disabled { cursor:not-allowed; }
+#page-betting .odds-button.odds-rise:not(.chosen) { border-color:#cfe5da; }
+#page-betting .odds-button.odds-fall:not(.chosen) { border-color:#ebd5d1; }
+
+#page-betting .slip-heading {
+  min-height:65px;
+  padding:14px 15px;
+  border-bottom:1px solid var(--vu-line-soft);
+}
+#page-betting .slip-heading h2 {
+  font-size:16px;
+  font-weight:700;
+  color:#203a2e;
+}
+#page-betting .slip-heading-actions { gap:5px; }
+#page-betting .slip-mode-label { background:#eaf5ed; color:#1d664a; border-radius:4px; }
+#page-betting .slip-heading .icon-button {
+  width:29px;
+  height:29px;
+  min-height:29px;
+  border-radius:5px;
+}
+#page-betting .slip-items { background:#fff; }
+#page-betting .slip-controls { border-top-color:#e7eee9; }
+#page-betting .slip-summary { font-variant-numeric:tabular-nums; }
+#page-betting .slip-summary .return {
+  padding-top:9px;
+  border-top:1px solid #e9f0eb;
+}
+#page-betting .stake-label input {
+  height:41px;
+  border-radius:5px;
+  border-color:#cedfd3;
+  font-weight:600;
+}
+#page-betting .stake-label input:focus { border-color:#398460; box-shadow:0 0 0 3px #2982561c; }
+#page-betting .keypad { gap:5px; }
+#page-betting .keypad button {
+  min-height:33px;
+  border-radius:5px;
+  border-color:#dce5df;
+  background:#fcfdfc;
+  font-weight:650;
+}
+#page-betting .keypad button:hover { border-color:#a6c5b2; background:#edf5ef; }
+#page-betting .place-button {
+  min-height:42px;
+  border-radius:5px;
+  background:#176b4d;
+  font-weight:750;
+}
+#page-betting .place-button:not(:disabled):hover { background:#125b42; }
+#page-betting .place-button:disabled { background:#b5c3bb; color:#f7faf8; }
+
+:where(.feature-page,.league-page,.bank-page,.world-clubs-page,.my-clubs-page) > header h1 {
+  letter-spacing:-.025em;
+  font-weight:700;
+}
+:where(.feature-page,.league-page) :is(input,select) {
+  accent-color:#176b4d;
+}
+:where(.feature-page,.league-page) :is(.refresh-button,.primary-action):not(:disabled):hover {
+  filter:brightness(.96);
+}
+:where(.utility-dialog,.club-detail-dialog)::backdrop { background:#0b2419a6; }
+
+/* Respect native dark-theme tokens; override only key contrast properties. */
+:root[data-theme="dark"] #page-betting :is(.competition-rail,.event-panel,.betslip) {
+  background:var(--surface);
+  border-color:var(--line);
+  box-shadow:none;
+}
+:root[data-theme="dark"] #page-betting .fixture-row:hover { background:#25382f; }
+:root[data-theme="dark"] #page-betting .fixture-row.selected { background:#244535; }
+:root[data-theme="dark"] #page-betting .odds-button:not(.chosen) {
+  background:#22382d;
+  color:#e4f0e9;
+  border-color:#42614e;
+}
+:root[data-theme="dark"] #page-betting .odds-button:not(:disabled):hover { background:#2b4d3a; }
+:root[data-theme="dark"] #page-betting .panel-heading h1,
+:root[data-theme="dark"] #page-betting .slip-heading h2,
+:root[data-theme="dark"] #page-betting .teams,
+:root[data-theme="dark"] #page-betting .rail-heading { color:#e6efe9; }
+:root[data-theme="dark"] #page-betting .date-heading { background:#23382d; color:#bfe4ce; }
+
+@media (max-width:1450px) and (min-width:1181px) {
+  #page-betting .workspace { grid-template-columns:180px minmax(540px,1fr) 275px; gap:10px; }
+  #page-betting .fixture-row {
+    grid-template-columns:minmax(110px,1fr) minmax(220px,1.6fr) repeat(3,minmax(52px,62px));
+    padding-inline:10px; gap:5px;
+  }
+}
+@media (max-width:1180px) {
+  #page-betting .workspace { grid-template-columns:180px minmax(540px,1fr); }
+  #page-betting .fixture-row {
+    grid-template-columns:minmax(120px,1fr) minmax(160px,1.3fr) repeat(3,62px);
+  }
+  #page-betting .betslip { border-radius:8px; }
+}
+@media (max-width:760px) {
+  .app-shell { padding:0; }
+  .topbar { border-radius:0; }
+  #page-betting .workspace { display:block; }
+  #page-betting .fixture-row { padding-inline:9px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  button, #page-betting .fixture-row, #page-betting .search { transition:none!important; }
+}
