@@ -26469,6 +26469,13 @@ function fixtureMarketPanelId(key) {
   return `fixture-market-${String(key || "").replace(/[^a-zA-Z0-9_-]/g, "-")}`;
 }
 
+// Never infer a native club UID from a fixture's team ID.
+function fixtureClubCrest(team) {
+  const raw = team?.club_uid;
+  if (!Number.isSafeInteger(raw) || raw <= 0) return "";
+  return `<img class="fixture-club-crest" src="/api/club-logo?club_uid=${raw}" alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="this.remove()">`;
+}
+
 function fixtureRow(match) {
   const key = matchKey(match); const selected = app.selectedMatch === key ? "selected" : "";
   const historical = Boolean(match.historical_result);
@@ -26497,8 +26504,8 @@ function fixtureRow(match) {
   const awayGoals = historical ? `<small class="team-goals">${Number(result.away_goals || 0)}</small>` : "";
   const scoreSeparator = historical ? `<small class="score-separator">:</small>` : "";
   const phaseBadge = historical ? "" : `<em class="market-phase ${match.market_phase === "live" ? "live" : "early"}">${phase}</em>`;
-  const homeTeam = `<span class="team-name-stack"><button type="button" class="team-name-card" data-team-card="${Number(match.home.id)}" data-team-name="${escapeHtml(match.home.name)}" aria-label="${uiText("betting.team_form")}" title="${uiText("betting.team_form")}">${escapeHtml(match.home.name)}</button>${homeGoals}</span>`;
-  const awayTeam = `<span class="team-name-stack"><button type="button" class="team-name-card" data-team-card="${Number(match.away.id)}" data-team-name="${escapeHtml(match.away.name)}" aria-label="${uiText("betting.team_form")}" title="${uiText("betting.team_form")}">${escapeHtml(match.away.name)}</button>${awayGoals}</span>`;
+  const homeTeam = `<span class="team-name-stack"><button type="button" class="team-name-card" data-team-card="${Number(match.home.id)}" data-team-name="${escapeHtml(match.home.name)}" aria-label="${uiText("betting.team_form")}" title="${uiText("betting.team_form")}">${fixtureClubCrest(match.home)}${escapeHtml(match.home.name)}</button>${homeGoals}</span>`;
+  const awayTeam = `<span class="team-name-stack"><button type="button" class="team-name-card" data-team-card="${Number(match.away.id)}" data-team-name="${escapeHtml(match.away.name)}" aria-label="${uiText("betting.team_form")}" title="${uiText("betting.team_form")}">${fixtureClubCrest(match.away)}${escapeHtml(match.away.name)}</button>${awayGoals}</span>`;
   const homeButton = `<button class="favorite-team ${app.favoriteTeamIds.has(Number(match.home.id)) ? "active" : ""}" data-favorite-team="${match.home.id}" aria-label="${escapeHtml(uiText("betting.favorite_team", {team:match.home.name}))}"><i data-lucide="star"></i></button>`;
   const awayButton = `<button class="favorite-team ${app.favoriteTeamIds.has(Number(match.away.id)) ? "active" : ""}" data-favorite-team="${match.away.id}" aria-label="${escapeHtml(uiText("betting.favorite_team", {team:match.away.name}))}"><i data-lucide="star"></i></button>`;
   const teams = `<div class="teams"><span class="team-side home-team">${homeButton}${homeTeam}</span><span class="versus">vs${scoreSeparator}</span><span class="team-side away-team">${awayTeam}${awayButton}</span></div>`;
