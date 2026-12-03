@@ -387,3 +387,50 @@ button { transition:background-color .14s ease,border-color .14s ease,color .14s
 :root[data-theme="dark"] #page-betting .panel-heading { border-color:#314538; }
 :root[data-theme="dark"] #page-betting .search input { color:#e4efe8; }
 :root[data-theme="dark"] #page-betting .odds-button.chosen { background:#367f60; border-color:#55ab83; }
+
+/* Preserve the native up/down price semantics, including textual arrows. */
+:root:not([data-theme="dark"]) #page-betting .odds-button.quick-choice.odds-rise:not(.chosen) {
+  color:#b53d36;
+  border-color:#e4c3bf;
+  background:#fff5f4;
+}
+:root:not([data-theme="dark"]) #page-betting .odds-button.quick-choice.odds-fall:not(.chosen) {
+  color:#13754c;
+  border-color:#b9ddc9;
+  background:#edf8f1;
+}
+:root:not([data-theme="dark"]) #page-betting .odds-button.quick-choice.live-flat:not(.chosen) {
+  color:#4b6e85;
+  border-color:#cddde7;
+  background:#f3f8fb;
+}
+
+/* Shared finishing touches across the other existing feature pages. */
+:root:not([data-theme="dark"]) .feature-page {
+  border-color:var(--vu-line);
+  background:#f8fbf9;
+  box-shadow:0 1px 2px #122c1c06;
+}
+:root:not([data-theme="dark"]) .feature-page > header { border-bottom-color:#e3ebe5; }
+:root:not([data-theme="dark"]) .feature-page header h1 { color:#1e3b2e; }
+:root:not([data-theme="dark"]) .feature-page header small {
+  color:#2b7452;
+  letter-spacing:.075em;
+  font-weight:700;
+}
+:root:not([data-theme="dark"]) :is(.league-page,.home-page) { color:#20392e; }
+:root:not([data-theme="dark"]) .league-page-controls h1 { color:#1b3b2b; font-weight:700; letter-spacing:-.02em; }
+:root:not([data-theme="dark"]) .league-board-grid { gap:12px; }
+:root:not([data-theme="dark"]) .home-app-grid > button:hover { background:#f5faf6; }
+:root:not([data-theme="dark"]) :is(.feature-page,.league-page) :is(input,select,textarea):focus-visible {
+  outline:2px solid #38835c;
+  outline-offset:2px;
+}
+:root:not([data-theme="dark"]) :is(.feature-page,.league-page) :is(.segmented,.mode-toggle) button.active {
+  background:#176647;
+  color:#fff;
+}
+
+/* Maintain dense, scannable information rather than adding decorative cards. */
+:where(.feature-page,.league-page) :is(table,dl) { font-variant-numeric:tabular-nums; }
+:where(.feature-page,.league-page) :is(button,input,select,textarea) { font-size:max(13px,1em); }
