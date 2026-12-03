@@ -5561,3 +5561,7 @@ body { background:#f1f4f2; }
 :root[data-theme="dark"] .departure-panel,:root[data-theme="dark"] .departure-offer-dialog{--departure-surface:#15251f;--departure-soft:#1b3027;--departure-ink:#e4eee8;--departure-muted:#a1b7ac;--departure-line:#375246;--departure-accent:#338460;--mint:#274c39}
 @media(max-width:700px){.departure-offer-dialog{max-width:calc(100vw - 32px);max-height:calc(100vh - 64px)}.departure-offer-sheet{padding:18px}.departure-offers{max-width:calc(100vw - 74px)}.departure-offer-sheet-head{gap:12px}.departure-offer-sheet-head h3{font-size:22px}.departure-valuation time{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.departure-offer{transition:none}.departure-offer:hover,.departure-offer:focus-within{transform:none}}
+
+/* Optional TCM24 club badges: no layout shift when absent. */
+.fixture-club-crest { width: 20px; height: 20px; object-fit: contain; flex: 0 0 20px; vertical-align: middle; margin-inline-end: 6px; }
+.team-name-card:has(.fixture-club-crest) { display: inline-flex; align-items: center; gap: 0; }
