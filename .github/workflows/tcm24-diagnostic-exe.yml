@@ -1,0 +1,35 @@
+name: TCM24 Windows diagnostic EXE
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/tcm24-diagnostic-exe.yml"
+      - "scripts/tcm24_logo_check_gui.py"
+      - "src/tools/club_logo_index.py"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Windows bundler
+        run: python -m pip install pyinstaller==6.11.1
+      - name: Check script syntax
+        run: python -m py_compile scripts/tcm24_logo_check_gui.py src/tools/club_logo_index.py
+      - name: Package standalone visual checker (not the FMODD game)
+        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name FMODD-TCM24-Verificador --paths src/tools --hidden-import club_logo_index scripts/tcm24_logo_check_gui.py
+      - name: Upload checker
+        uses: actions/upload-artifact@v4
+        with:
+          name: FMODD-TCM24-Verificador-Windows
+          path: dist/FMODD-TCM24-Verificador.exe
+          if-no-files-found: error
+          retention-days: 14
