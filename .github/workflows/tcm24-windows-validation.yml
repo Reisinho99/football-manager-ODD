@@ -6,7 +6,12 @@ on:
     paths:
       - ".github/workflows/tcm24-windows-validation.yml"
       - "src/tools/club_logo_index.py"
+      - "src/tools/club_logo_service.py"
+      - "src/fm_odds_web.py"
+      - "src/web/app.js"
+      - "src/web/app.css"
       - "tests/test_club_logo_index.py"
+      - "tests/test_club_logo_service.py"
       - "scripts/build_rust_native.py"
       - "scripts/build_cpp_hook_core.py"
 
@@ -25,10 +30,14 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Compile logo module
-        run: python -m py_compile src/tools/club_logo_index.py
+      - name: Compile logo module and local server
+        run: python -m py_compile src/tools/club_logo_index.py src/tools/club_logo_service.py src/fm_odds_web.py
+      - name: Check JavaScript parsing
+        run: node --check src/web/app.js
       - name: Run isolated TCM24 tests
-        run: python -m unittest discover -s tests -p test_club_logo_index.py -v
+        run: |
+          python -m unittest discover -s tests -p test_club_logo_index.py -v
+          python -m unittest discover -s tests -p test_club_logo_service.py -v
       - name: Build Rust native DLL
         run: python scripts/build_rust_native.py
       - name: Build C++ hook DLL
