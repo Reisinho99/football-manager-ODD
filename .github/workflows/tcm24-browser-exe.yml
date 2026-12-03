@@ -52,7 +52,8 @@ jobs:
               try {
                 $status = Invoke-RestMethod -Uri "http://127.0.0.1:7857/api/club-logo-status" -TimeoutSec 2
                 $page = Invoke-WebRequest -Uri "http://127.0.0.1:7857/" -TimeoutSec 2
-                if ($null -ne $status.logo_count -and $page.StatusCode -eq 200) { $ready = $true; break }
+                $css = Invoke-WebRequest -Uri "http://127.0.0.1:7857/visual-upgrade.css" -TimeoutSec 2
+                if ($null -ne $status.logo_count -and $page.StatusCode -eq 200 -and $css.StatusCode -eq 200 -and $page.Content.Contains("visual-upgrade.css") -and $css.Content.Contains("FMODD Visual Upgrade 1.0")) { $ready = $true; break }
               } catch {}
             }
             if (-not $ready) { throw "FMODD EXE did not serve the expected API and homepage" }
