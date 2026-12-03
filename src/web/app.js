@@ -382,7 +382,7 @@ const OPERATION_LOG_LIMIT = 100;
 const ACTIVE_REFRESH_POLL_MS = 250;
 const CLUB_REFRESH_POLL_MS = 500;
 const CLUB_REFRESH_POLL_ATTEMPTS = 240;
-const FIXTURE_RENDER_BATCH = 180;
+const FIXTURE_RENDER_BATCH = 36;
 const HISTORICAL_MARKET_DATE_LIMIT = 7;
 const MONEY_ZERO_SHORTCUTS = Object.freeze({K:"000", M:"000000", B:"000000000"});
 function expandMoneyKey(key) {
@@ -418,6 +418,9 @@ const app = {
   globalUsageHeartbeatBusy: false,
   globalUsageHeartbeatTimer: null,
   selectedCompetition: "all",
+  competitionRailSearch: "",
+  marketExpandedKeys: new Set(["1x2"]),
+  marketAccordionMatch: "",
   expandedCompetitionGroups: new Set(["favorites"]),
   favoriteTeamIds: new Set(),
   favoriteCompetitionIds: new Set(),
@@ -25959,6 +25962,7 @@ function renderCompetitions() {
     String(clock.date || ""), Number(clock.minutes || 0),
     Array.isArray(app.seasonResults), Number(app.seasonResultsVersion || 0),
     [...app.expandedCompetitionGroups].sort(),
+    app.competitionRailSearch,
     [...app.favoriteTeamIds].map(Number).sort((left, right) => left - right),
     [...app.favoriteCompetitionIds].map(Number).sort((left, right) => left - right),
     [...app.hiddenCompetitions.values()].map((item) => [
@@ -26018,6 +26022,8 @@ function renderCompetitions() {
     {id:"national", label:uiText("betting.group_national"), competitions:regularCompetitions.filter((item) => item.kind === "national")},
     ...(hiddenCompetitions.length ? [{id:"hidden", label:uiText("betting.group_hidden"), competitions:hiddenCompetitions, hidden:true}] : []),
   ];
+  const railNeedle = app.competitionRailSearch.trim().toLocaleLowerCase();
+  const visibleInRail = (competition) => !railNeedle || String(competition.name || "").toLocaleLowerCase().includes(railNeedle);
   const competitionChild = (competition) => {
     const id = String(competition.id);
     const active = app.selectedCompetition === id ? "active" : "";
@@ -26035,15 +26041,17 @@ function renderCompetitions() {
    const favoriteAll = `<div class="competition-child-row"><span></span><button class="competition-item competition-child ${favoriteAllActive}" data-competition="favorite_competitions_all" type="button"><span>${uiText("betting.all")}</span><small>${favoriteAllCount}</small></button><span></span></div>`;
    let competitionHtml = `<button class="competition-item competition-direct ${allActive}" data-competition="all"><span><i data-lucide="list"></i>${uiText("betting.all_competitions")}</span><small>${currentScopedMatches.length}</small></button>`;
   competitionHtml += groups.map((group) => {
-    const expanded = app.expandedCompetitionGroups.has(group.id);
+    const matchingCompetitions = group.competitions.filter(visibleInRail);
+    if (railNeedle && !matchingCompetitions.length) return "";
+    const expanded = Boolean(railNeedle) || app.expandedCompetitionGroups.has(group.id);
     const count = group.hidden
       ? group.competitions.length
       : group.competitions.reduce((sum, item) => sum + (counts.get(String(item.id)) || 0), 0);
      const parent = `<button class="competition-item competition-parent ${expanded ? "expanded" : ""}" data-competition-group="${group.id}" aria-expanded="${expanded}"><span><i data-lucide="chevron-right"></i>${group.label}</span><small>${count}</small></button>`;
     if (!expanded) return parent;
-    const children = group.competitions.sort(compareCompetitionReputation).map(group.hidden ? hiddenCompetitionChild : competitionChild).join("");
+    const children = matchingCompetitions.sort(compareCompetitionReputation).map(group.hidden ? hiddenCompetitionChild : competitionChild).join("");
      const emptyText = uiText(group.id === "favorites" ? "betting.group_empty_favorites" : "betting.group_empty_schedule");
-    const groupChildren = group.id === "favorites" && group.competitions.length ? `${favoriteAll}${children}` : children;
+    const groupChildren = group.id === "favorites" && matchingCompetitions.length && !railNeedle ? `${favoriteAll}${children}` : children;
     return `${parent}<div class="competition-children">${groupChildren || `<div class="competition-group-empty">${emptyText}</div>`}</div>`;
   }).join("");
    const friendlyLabelMarkup = `<span>${uiText("betting.friendly")}</span>`;
@@ -26060,6 +26068,8 @@ function renderCompetitions() {
      }).join("") || `<div class="competition-group-empty">${uiText("betting.historical_empty")}</div>`
     : competitionHtml;
   $("#competition-list").innerHTML = html;
+  const railSearch = $("#competition-rail-search");
+  if (railSearch && railSearch.value !== app.competitionRailSearch) railSearch.value = app.competitionRailSearch;
   document.querySelectorAll("[data-historical-date]").forEach((button) => button.addEventListener("click", () => {
     const historicalDate = String(button.dataset.historicalDate || "");
     app.selectedHistoricalDate = historicalDate === activeHistoricalDate() ? "" : historicalDate;
@@ -26220,6 +26230,15 @@ async function handleFixturesClick(event) {
       fixtures.tabIndex = -1;
       fixtures.focus({preventScroll:true});
     }
+    return;
+  }
+
+  const marketDisclosure = event.target.closest("[data-market-toggle]");
+  if (marketDisclosure) {
+    const key = String(marketDisclosure.dataset.marketToggle || "");
+    if (app.marketExpandedKeys.has(key)) app.marketExpandedKeys.delete(key);
+    else app.marketExpandedKeys.add(key);
+    renderInlineMarket();
     return;
   }
 
@@ -26582,7 +26601,12 @@ function renderInlineMarket() {
   }
   const container = [...document.querySelectorAll("[data-inline-market]")].find((item) => item.dataset.inlineMarket === matchKey(match));
   if (!container) return;
-  const renderSignature = inlineMarketRenderStateSignature(match);
+  const matchAccordionKey = matchKey(match);
+  if (app.marketAccordionMatch !== matchAccordionKey) {
+    app.marketAccordionMatch = matchAccordionKey;
+    app.marketExpandedKeys = new Set(["1x2"]);
+  }
+  const renderSignature = inlineMarketRenderStateSignature(match) + "|" + [...app.marketExpandedKeys].sort().join(",");
   if (
     app.inlineMarketSource === match
     && app.inlineMarketContainer === container
@@ -26691,7 +26715,9 @@ function renderInlineMarket() {
     const favorite = app.favoriteMarketKeys.has(item.key);
     const layoutClass = item.layout ? `layout-${item.layout}` : "";
      const favoriteLabel = uiText(favorite ? "betting.unfavorite_market" : "betting.favorite_market", {market:item.title});
-     return `<article class="bet-market-panel ${item.wide ? "wide-market" : ""} ${layoutClass}" data-market-key="${item.key}"><header><h3>${item.title}</h3><button type="button" class="favorite-market ${favorite ? "active" : ""}" data-favorite-market="${item.key}" aria-label="${favoriteLabel}" aria-pressed="${favorite}" title="${favoriteLabel}"><i data-lucide="star"></i></button></header><div class="${item.bodyClass}">${item.body}</div></article>`;
+    const expanded = app.marketExpandedKeys.has(item.key);
+    const panelId = "fmodd-market-" + item.key.replace(/[^a-z0-9_-]/gi, "-");
+    return `<article class="bet-market-panel ${item.wide ? "wide-market" : ""} ${layoutClass} ${expanded ? "market-open" : "market-closed"}" data-market-key="${item.key}"><header><button type="button" class="market-disclosure" data-market-toggle="${item.key}" aria-expanded="${expanded}" aria-controls="${panelId}"><span>${item.title}</span><i data-lucide="chevron-down"></i></button><button type="button" class="favorite-market ${favorite ? "active" : ""}" data-favorite-market="${item.key}" aria-label="${favoriteLabel}" aria-pressed="${favorite}" title="${favoriteLabel}"><i data-lucide="star"></i></button></header><div id="${panelId}" class="${item.bodyClass}" ${expanded ? "" : "hidden"}>${expanded ? item.body : ""}</div></article>`;
   };
   const categoryHtml = (title, className, items) => {
     const visible = items.filter(visiblePanel);
