@@ -75,10 +75,10 @@
 }
 #page-betting .league-carousel-track .fixture-row,
 :root:not([data-theme="dark"]) #page-betting .league-carousel-track .fixture-row {
-  flex:0 0 264px;
-  width:264px;
-  min-width:264px;
-  max-width:264px;
+  flex:0 0 344px;
+  width:344px;
+  min-width:344px;
+  max-width:344px;
   margin:0;
   scroll-snap-align:start;
   align-self:stretch;
@@ -98,9 +98,88 @@
 @media (max-width:760px) {
   #page-betting .league-carousel-track .fixture-row,
   :root:not([data-theme="dark"]) #page-betting .league-carousel-track .fixture-row {
-    flex-basis:240px;width:240px;min-width:240px;max-width:240px;
+    flex-basis:300px;width:300px;min-width:300px;max-width:300px;
   }
 }
 @media (prefers-reduced-motion:reduce) {
   #page-betting .league-carousel-track {scroll-behavior:auto;}
+}
+
+/* Larger cards: preserve full team names instead of compressing them into crests. */
+#page-betting .league-carousel-track .fixture-row > .teams {
+  gap:5px;
+}
+#page-betting .league-carousel-track .fixture-row .team-name-card {
+  overflow:visible;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  font-size:14px;
+}
+#page-betting .league-carousel-track .fixture-row .team-side {
+  min-width:0;
+}
+#page-betting .league-carousel-track .fixture-row .fixture-club-crest {
+  width:29px;height:29px;flex-basis:29px;
+}
+
+/* Isolated match detail. Keep the betting slip and competition rail visible. */
+#page-betting .fixtures.league-carousel-detail {
+  display:block;
+  min-width:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+}
+#page-betting .league-detail-navigation {
+  position:sticky;
+  top:0;
+  z-index:5;
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  min-height:54px;
+  padding:8px 4px 12px;
+  background:#edf5f4;
+}
+#page-betting .league-detail-navigation strong {
+  min-width:0;
+  color:#19564e;
+  overflow-wrap:anywhere;
+}
+#page-betting .league-detail-back {
+  padding:10px 14px;
+  border:1px solid #a9d8c8;
+  border-radius:9px;
+  background:#fff;
+  color:#147753;
+  cursor:pointer;
+  font:700 13px/1.3 inherit;
+}
+#page-betting .league-detail-back:hover {
+  background:#e4f7ed;
+  border-color:#3baa77;
+}
+#page-betting .league-detail-match {
+  min-width:0;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:12px;
+}
+#page-betting .league-detail-match > .fixture-row {
+  width:100%;
+  max-width:none;
+}
+#page-betting .league-detail-match > .inline-market {
+  width:100%;
+  min-width:0;
+  display:block;
+}
+:root[data-theme="dark"] #page-betting .league-detail-navigation {
+  background:#172a23;
+}
+:root[data-theme="dark"] #page-betting .league-detail-navigation strong {color:#dcf2e6;}
+:root[data-theme="dark"] #page-betting .league-detail-back {
+  background:#243e30;
+  border-color:#456a52;
+  color:#d5efdc;
 }
