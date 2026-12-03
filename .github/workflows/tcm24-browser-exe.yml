@@ -28,6 +28,10 @@ jobs:
           python-version: "3.11"
       - name: Install packaging dependency
         run: python -m pip install pyinstaller==6.11.1
+      - name: Validate visual-upgrade CSS syntax
+        run: |
+          python -m pip install tinycss2==1.4.0
+          python -c "import pathlib,tinycss2; s=pathlib.Path('src/web/visual-upgrade.css').read_text(encoding='utf-8'); errors=[n for n in tinycss2.parse_stylesheet(s,skip_whitespace=True,skip_comments=True) if n.type=='error']; assert not errors, errors; print('Visual upgrade CSS parsed successfully')"
       - name: Build native dependencies
         run: |
           python scripts/build_rust_native.py
