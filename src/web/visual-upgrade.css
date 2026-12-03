@@ -354,3 +354,36 @@ button { transition:background-color .14s ease,border-color .14s ease,color .14s
 @media (prefers-reduced-motion:reduce) {
   button, #page-betting .fixture-row, #page-betting .search { transition:none!important; }
 }
+
+/* Dark-mode parity for the upgraded controls. */
+:root[data-theme="dark"] #page-betting .toolbar,
+:root[data-theme="dark"] #page-betting .search,
+:root[data-theme="dark"] #page-betting .keypad button,
+:root[data-theme="dark"] #page-betting .stake-label input {
+  background:#17251f;
+  border-color:#344b3e;
+  color:#e4efe8;
+}
+:root[data-theme="dark"] #page-betting .segmented,
+:root[data-theme="dark"] #page-betting .mode-toggle {
+  background:#14241d;
+  border-color:#33493b;
+}
+:root[data-theme="dark"] #page-betting .segmented button:not(.active),
+:root[data-theme="dark"] #page-betting .mode-toggle button:not(.active) { color:#bfcec3; }
+:root[data-theme="dark"] #competition-list .competition-item { color:#c6d6cc; }
+:root[data-theme="dark"] #competition-list .competition-item:hover { background:#294436; }
+:root[data-theme="dark"] #competition-list .competition-item.active { background:#2b513c; color:#e2f2e7; }
+:root[data-theme="dark"] #page-betting .slip-mode-label,
+:root[data-theme="dark"] #page-betting .market-note { background:#284233; color:#c8e8d2; }
+:root[data-theme="dark"] #page-betting .slip-items,
+:root[data-theme="dark"] #page-betting .keypad button:hover { background:#1c3025; }
+:root[data-theme="dark"] #page-betting .panel-heading p,
+:root[data-theme="dark"] #page-betting .competition-name { color:#aabeb0; }
+:root[data-theme="dark"] #page-betting .date-heading { border-bottom-color:#344b3e; }
+:root[data-theme="dark"] #page-betting .fixture-row { border-top-color:#304436; }
+:root[data-theme="dark"] #page-betting .slip-summary .return,
+:root[data-theme="dark"] #page-betting .slip-heading,
+:root[data-theme="dark"] #page-betting .panel-heading { border-color:#314538; }
+:root[data-theme="dark"] #page-betting .search input { color:#e4efe8; }
+:root[data-theme="dark"] #page-betting .odds-button.chosen { background:#367f60; border-color:#55ab83; }
