@@ -1,0 +1,106 @@
+/*
+ * FMODD League Carousels 5 — league-first discovery, native drag-to-scroll.
+ * Scoped to the overview so the original detailed fixture markets stay intact.
+ */
+#page-betting .fixtures.league-carousel-overview {
+  display:block;
+  min-width:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+}
+#page-betting .league-carousel-group {
+  display:block;
+  min-width:0;
+  margin:0 0 17px;
+  padding:0 0 13px;
+  border-bottom:1px solid #cddfda;
+}
+#page-betting .league-carousel-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:49px;
+  margin:0 0 10px;
+  padding:4px 3px;
+}
+#page-betting .league-carousel-title {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:8px;
+  min-width:0;
+}
+#page-betting .league-carousel-title strong {
+  font-size:16px;
+  font-weight:800;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+  color:#19564e;
+}
+#page-betting .league-carousel-title small {
+  white-space:nowrap;
+  font-size:12px;
+  color:#648980;
+}
+#page-betting .league-carousel-nav {display:flex;gap:6px;flex-shrink:0;}
+#page-betting .league-carousel-nav button {
+  display:grid;place-items:center;
+  width:30px;height:30px;
+  border:1px solid #c4dbd3;border-radius:8px;
+  background:#fff;color:#26715d;
+  font:700 23px/1 system-ui,sans-serif;
+  cursor:pointer;
+}
+#page-betting .league-carousel-nav button:hover {border-color:#39a77b;background:#e8f7ef;}
+#page-betting .league-carousel-track {
+  display:flex!important;
+  align-items:stretch;
+  gap:11px;
+  width:100%;
+  min-width:0;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:2px 3px 12px;
+  scroll-snap-type:x proximity;
+  scrollbar-width:thin;
+  scrollbar-color:#a1c9bd transparent;
+  cursor:grab;
+  overscroll-behavior-x:contain;
+}
+#page-betting .league-carousel-track.is-dragging {
+  cursor:grabbing;
+  scroll-snap-type:none;
+  user-select:none;
+}
+#page-betting .league-carousel-track .fixture-row,
+:root:not([data-theme="dark"]) #page-betting .league-carousel-track .fixture-row {
+  flex:0 0 264px;
+  width:264px;
+  min-width:264px;
+  max-width:264px;
+  margin:0;
+  scroll-snap-align:start;
+  align-self:stretch;
+}
+#page-betting .league-carousel-track .fixture-detail-toggle {
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+#page-betting .league-carousel-track .fixture-detail-toggle time {
+  white-space:normal;
+}
+:root[data-theme="dark"] #page-betting .league-carousel-group {border-color:#355044;}
+:root[data-theme="dark"] #page-betting .league-carousel-title strong {color:#dcf2e6;}
+:root[data-theme="dark"] #page-betting .league-carousel-title small {color:#a7c3b4;}
+:root[data-theme="dark"] #page-betting .league-carousel-nav button {background:#233b30;color:#d4ede0;border-color:#446653;}
+:root[data-theme="dark"] #page-betting .league-carousel-nav button:hover {background:#315642;}
+@media (max-width:760px) {
+  #page-betting .league-carousel-track .fixture-row,
+  :root:not([data-theme="dark"]) #page-betting .league-carousel-track .fixture-row {
+    flex-basis:240px;width:240px;min-width:240px;max-width:240px;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  #page-betting .league-carousel-track {scroll-behavior:auto;}
+}
