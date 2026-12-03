@@ -23,11 +23,15 @@ jobs:
           python-version: "3.11"
       - name: Install build dependencies
         run: python -m pip install pyinstaller==6.11.1
+      - name: Build native FMODD libraries
+        run: |
+          python scripts/build_rust_native.py
+          python scripts/build_cpp_hook_core.py
       - name: Check script syntax
         run: python -m py_compile scripts/fmodd_live_probe_v3.py
       - name: Build standalone Windows EXE
         run: |
-          python -m PyInstaller --noconfirm --clean --onedir --contents-directory . --console --name FMODD-Live-Probe-3 --paths src --collect-submodules tools --collect-submodules fm_collector scripts/fmodd_live_probe_v3.py
+          python -m PyInstaller --noconfirm --clean --onedir --contents-directory . --console --name FMODD-Live-Probe-3 --paths src --collect-submodules tools --collect-submodules fm_collector --add-binary "src/build/rust_native/fmodd_native_core.dll;tools" --add-binary "src/build/cpp_native/fmodd_hook_core.dll;tools" scripts/fmodd_live_probe_v3.py
       - name: Windows startup smoke test
         shell: pwsh
         run: |
