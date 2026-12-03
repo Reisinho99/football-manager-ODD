@@ -593,7 +593,7 @@
   }
   :root:not([data-theme="dark"]) #page-betting .fixture-row { margin-inline:0; }
 }
-@container inline-size (max-width:730px) {
+@container (max-width:730px) {
   #page-betting .inline-market .sportsbook-category,
   #page-betting .inline-market .sportsbook-category.category-main,
   #page-betting .inline-market .sportsbook-category.category-goals,
