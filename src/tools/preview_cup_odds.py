@@ -4982,12 +4982,14 @@ def build_match_odds(
     base = {
         "home": {
             "id": home_team["id"], "name": home_team["short_name"] or home_team["name"],
+            "club_uid": home_team.get("club_uid") if home_team.get("team_type") == "club" else None,
             "address": home_team.get("address"),
             "reputation": home_team.get("reputation"),
             "profile": {**home, "standings": home_standings} if home_standings else home,
         },
         "away": {
             "id": away_team["id"], "name": away_team["short_name"] or away_team["name"],
+            "club_uid": away_team.get("club_uid") if away_team.get("team_type") == "club" else None,
             "address": away_team.get("address"),
             "reputation": away_team.get("reputation"),
             "profile": {**away, "standings": away_standings} if away_standings else away,
