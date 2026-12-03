@@ -43,7 +43,7 @@ jobs:
       - name: Restore pinned WebView2 SDK
         run: python scripts/restore_webview2.py
       - name: Compile desktop WebView2 host
-        run: dotnet build src/desktop/WebViewHost.csproj --configuration Release --no-restore
+        run: dotnet build src/desktop/WebViewHost.csproj --configuration Release
       - name: Package native desktop EXE
         shell: pwsh
         run: |
@@ -60,4 +60,4 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
-# Experimental preview; intentionally isolated from Documents/FM ODD official saves.
+# Experimental preview; intentionally isolated from Documents/FMODD official saves.
