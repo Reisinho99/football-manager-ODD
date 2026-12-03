@@ -382,7 +382,7 @@ const OPERATION_LOG_LIMIT = 100;
 const ACTIVE_REFRESH_POLL_MS = 250;
 const CLUB_REFRESH_POLL_MS = 500;
 const CLUB_REFRESH_POLL_ATTEMPTS = 240;
-const FIXTURE_RENDER_BATCH = 36;
+const FIXTURE_RENDER_BATCH = 24;
 const HISTORICAL_MARKET_DATE_LIMIT = 7;
 const MONEY_ZERO_SHORTCUTS = Object.freeze({K:"000", M:"000000", B:"000000000"});
 function expandMoneyKey(key) {
@@ -25941,6 +25941,30 @@ async function copyText(value) {
   }
 }
 
+// Country banners are shown only for explicit nation words in a competition's
+// name. Bare "Premier League" / "Liga 1" titles must not be assigned a guessed flag.
+const COMPETITION_COUNTRY_LABELS = [
+  ["Portugal", "🇵🇹", /\\b(portugal|portuguese|portuguesa|portugues)\\b/i],
+  ["Inglaterra", "🏴", /\\b(england|english|inglesa|ingles)\\b/i],
+  ["Espanha", "🇪🇸", /\\b(spain|spanish|espana|españa|espanhola)\\b/i],
+  ["Alemanha", "🇩🇪", /\\b(germany|german|deutschland|alemã|alema)\\b/i],
+  ["França", "🇫🇷", /\\b(france|french|frança|franca)\\b/i],
+  ["Itália", "🇮🇹", /\\b(italy|italian|italia|italiana)\\b/i],
+  ["Brasil", "🇧🇷", /\\b(brazil|brazilian|brasil|brasileir[oa])\\b/i],
+  ["Japão", "🇯🇵", /\\b(japan|japanese|japão|japao)\\b/i],
+  ["Países Baixos", "🇳🇱", /\\b(netherlands|dutch|holanda)\\b/i],
+  ["Turquia", "🇹🇷", /\\b(turkey|turkish|türkiye|turquia)\\b/i],
+  ["Argentina", "🇦🇷", /\\b(argentina|argentine)\\b/i],
+  ["Escócia", "🏴", /\\b(scotland|scottish|escocia|escócia)\\b/i],
+  ["Bélgica", "🇧🇪", /\\b(belgium|belgian|belgica|bélgica)\\b/i],
+  ["Arábia Saudita", "🇸🇦", /\\b(saudi arabia|saudi|arábia saudita)\\b/i],
+  ["Irão", "🇮🇷", /\\b(iran|iranian|irão|irao)\\b/i],
+  ["Kuwait", "🇰🇼", /\\b(kuwait|kuwaiti)\\b/i],
+];
+function explicitCompetitionCountry(name) {
+  return COMPETITION_COUNTRY_LABELS.find(([, , pattern]) => pattern.test(String(name || ""))) || null;
+}
+
 function renderCompetitions() {
   const bettingIndex = bettingDataIndex();
   const championshipIndex = championshipDataIndex();
@@ -26015,11 +26039,25 @@ function renderCompetitions() {
     id:Number(saved.id),
     name:String(competitionById.get(Number(saved.id))?.name || saved.name || uiText("betting.competition_fallback", {id:saved.id})),
   })).sort(compareCompetitionReputation);
+  const countryGroups = new Map();
+  const otherCompetitions = [];
+  regularCompetitions.forEach((competition) => {
+    const country = explicitCompetitionCountry(competition.name);
+    if (!country) {
+      otherCompetitions.push(competition);
+      return;
+    }
+    const [label, flag] = country;
+    const id = "nation-" + label;
+    if (!countryGroups.has(id)) countryGroups.set(id, {id, label:flag + "  " + label, competitions:[]});
+    countryGroups.get(id).competitions.push(competition);
+  });
   const groups = [
     {id:"favorites", label:uiText("betting.group_favorites"), competitions:favoriteCompetitions},
-    {id:"league", label:uiText("betting.group_league"), competitions:regularCompetitions.filter((item) => item.kind === "league")},
-    {id:"cup", label:uiText("betting.group_cup"), competitions:regularCompetitions.filter((item) => item.kind === "cup")},
-    {id:"national", label:uiText("betting.group_national"), competitions:regularCompetitions.filter((item) => item.kind === "national")},
+    ...[...countryGroups.values()].sort((a,b) => a.label.localeCompare(b.label, "pt")),
+    {id:"league", label:uiText("betting.group_league"), competitions:otherCompetitions.filter((item) => item.kind === "league")},
+    {id:"cup", label:uiText("betting.group_cup"), competitions:otherCompetitions.filter((item) => item.kind === "cup")},
+    {id:"national", label:uiText("betting.group_national"), competitions:otherCompetitions.filter((item) => item.kind === "national")},
     ...(hiddenCompetitions.length ? [{id:"hidden", label:uiText("betting.group_hidden"), competitions:hiddenCompetitions, hidden:true}] : []),
   ];
   const railNeedle = app.competitionRailSearch.trim().toLocaleLowerCase();
@@ -26043,7 +26081,7 @@ function renderCompetitions() {
   competitionHtml += groups.map((group) => {
     const matchingCompetitions = group.competitions.filter(visibleInRail);
     if (railNeedle && !matchingCompetitions.length) return "";
-    const expanded = Boolean(railNeedle) || app.expandedCompetitionGroups.has(group.id);
+    const expanded = Boolean(railNeedle) || app.expandedCompetitionGroups.has(group.id) || matchingCompetitions.some((item) => app.selectedCompetition === String(item.id));
     const count = group.hidden
       ? group.competitions.length
       : group.competitions.reduce((sum, item) => sum + (counts.get(String(item.id)) || 0), 0);
@@ -26588,7 +26626,7 @@ function syncInlineMarketRenderSignature(match = selectedMatch(), container = ap
     || app.inlineMarketSource !== match
     || app.inlineMarketContainer !== container
   ) return;
-  app.inlineMarketRenderSignature = inlineMarketRenderStateSignature(match);
+  app.inlineMarketRenderSignature = inlineMarketRenderStateSignature(match) + "|" + [...app.marketExpandedKeys].sort().join(",");
 }
 
 function renderInlineMarket() {
@@ -30017,6 +30055,12 @@ function bindEvents() {
   $("#hall-of-fame-refresh").addEventListener("click", refreshHallOfFame);
   $("#results-button").addEventListener("click", openResultsDialog);
   $("#calendar-button").addEventListener("click", () => { app.calendarOpen = !app.calendarOpen; renderResultsCalendar(); renderIcons(); });
+  $("#competition-rail-search")?.addEventListener("input", (event) => {
+    app.competitionRailSearch = event.target.value;
+    app.competitionRenderSignature = null;
+    renderCompetitions();
+    renderIcons();
+  });
   $("#match-search").addEventListener("input", (event) => {
     app.search = event.target.value;
     scheduleFixtureRender();
