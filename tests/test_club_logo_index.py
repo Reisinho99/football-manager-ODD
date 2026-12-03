@@ -19,7 +19,7 @@ class ClubLogoIndexTests(unittest.TestCase):
                 '<list><record from="123" to="graphics/pictures/club/123/logo"/></list>',
                 encoding="utf-8")
             index = index_club_logos(root)
-            self.assertEqual(index.resolve(123), country / "123.png")
+            self.assertEqual(index.resolve(123), (country / "123.png").resolve())
             self.assertIsNone(index.resolve(124))
             self.assertEqual(index.config_files, 1)
 
