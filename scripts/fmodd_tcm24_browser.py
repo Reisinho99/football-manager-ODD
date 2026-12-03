@@ -25,6 +25,8 @@ def main() -> int:
     )
     from fm_odds_web import main as server_main
     sys.argv = [sys.argv[0], "--port", "7857", "--keep-alive"]
+    if os.environ.get("FMODD_TCM24_NO_BROWSER") == "1":
+        sys.argv.append("--no-browser")
     return server_main()
 
 
