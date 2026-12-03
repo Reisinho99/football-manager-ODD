@@ -8,6 +8,8 @@ on:
       - "src/tools/club_logo_index.py"
       - "src/tools/club_logo_service.py"
       - "src/fm_odds_web.py"
+      - "src/tools/initial_data_audit.py"
+      - "src/tools/preview_cup_odds.py"
       - "src/web/app.js"
       - "src/web/app.css"
       - "tests/test_club_logo_index.py"
@@ -31,7 +33,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Compile logo module and local server
-        run: python -m py_compile src/tools/club_logo_index.py src/tools/club_logo_service.py src/fm_odds_web.py
+        run: python -m py_compile src/tools/club_logo_index.py src/tools/club_logo_service.py src/fm_odds_web.py src/tools/initial_data_audit.py src/tools/preview_cup_odds.py
       - name: Check JavaScript parsing
         run: node --check src/web/app.js
       - name: Run isolated TCM24 tests
