@@ -26470,7 +26470,13 @@ function renderFixtures() {
   }
   fixtures.hidden = false;
   championship.hidden = true;
-  const fullVisible = filteredMatches();
+  // Make the discovery feed deterministic: earliest fixtures first, without
+  // changing the saved competition/market filters or the underlying data.
+  const fullVisible = [...filteredMatches()].sort((a, b) =>
+    String(a.fixture_date || "").localeCompare(String(b.fixture_date || ""))
+    || String(a.kickoff_time || "").localeCompare(String(b.kickoff_time || ""))
+    || Number(b.competition_reputation || 0) - Number(a.competition_reputation || 0)
+  );
   const querySignature = JSON.stringify([
     String(app.state?.data_scope_id || ""),
     app.scope,
