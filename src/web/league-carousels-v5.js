@@ -204,6 +204,11 @@
         event.preventDefault(); event.stopImmediatePropagation();
         return;
       }
+      if (root.classList.contains("league-carousel-detail") && event.target.closest(".fixture-detail-toggle")) {
+        // The match is already open; do not invoke the legacy row transition.
+        event.preventDefault(); event.stopImmediatePropagation();
+        return;
+      }
       const row = event.target.closest(".league-carousel-overview .fixture-row");
       if (!row || event.target.closest(".quick-choice, [data-team-card], [data-favorite-team], [data-selection]")) return;
       const selected = row.dataset.match;
