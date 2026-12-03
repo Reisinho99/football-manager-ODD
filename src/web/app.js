@@ -25944,22 +25944,22 @@ async function copyText(value) {
 // Country banners are shown only for explicit nation words in a competition's
 // name. Bare "Premier League" / "Liga 1" titles must not be assigned a guessed flag.
 const COMPETITION_COUNTRY_LABELS = [
-  ["Portugal", "🇵🇹", /\\b(portugal|portuguese|portuguesa|portugues)\\b/i],
-  ["Inglaterra", "🏴", /\\b(england|english|inglesa|ingles)\\b/i],
-  ["Espanha", "🇪🇸", /\\b(spain|spanish|espana|españa|espanhola)\\b/i],
-  ["Alemanha", "🇩🇪", /\\b(germany|german|deutschland|alemã|alema)\\b/i],
-  ["França", "🇫🇷", /\\b(france|french|frança|franca)\\b/i],
-  ["Itália", "🇮🇹", /\\b(italy|italian|italia|italiana)\\b/i],
-  ["Brasil", "🇧🇷", /\\b(brazil|brazilian|brasil|brasileir[oa])\\b/i],
-  ["Japão", "🇯🇵", /\\b(japan|japanese|japão|japao)\\b/i],
-  ["Países Baixos", "🇳🇱", /\\b(netherlands|dutch|holanda)\\b/i],
-  ["Turquia", "🇹🇷", /\\b(turkey|turkish|türkiye|turquia)\\b/i],
-  ["Argentina", "🇦🇷", /\\b(argentina|argentine)\\b/i],
-  ["Escócia", "🏴", /\\b(scotland|scottish|escocia|escócia)\\b/i],
-  ["Bélgica", "🇧🇪", /\\b(belgium|belgian|belgica|bélgica)\\b/i],
-  ["Arábia Saudita", "🇸🇦", /\\b(saudi arabia|saudi|arábia saudita)\\b/i],
-  ["Irão", "🇮🇷", /\\b(iran|iranian|irão|irao)\\b/i],
-  ["Kuwait", "🇰🇼", /\\b(kuwait|kuwaiti)\\b/i],
+  ["Portugal", "🇵🇹", /\b(portugal|portuguese|portuguesa|portugues)\b/i],
+  ["Inglaterra", "🇬🇧", /\b(england|english|inglesa|ingles)\b/i],
+  ["Espanha", "🇪🇸", /\b(spain|spanish|espana|españa|espanhola)\b/i],
+  ["Alemanha", "🇩🇪", /\b(germany|german|deutschland|alemã|alema)\b/i],
+  ["França", "🇫🇷", /\b(france|french|frança|franca)\b/i],
+  ["Itália", "🇮🇹", /\b(italy|italian|italia|italiana)\b/i],
+  ["Brasil", "🇧🇷", /\b(brazil|brazilian|brasil|brasileir[oa])\b/i],
+  ["Japão", "🇯🇵", /\b(japan|japanese|japão|japao)\b/i],
+  ["Países Baixos", "🇳🇱", /\b(netherlands|dutch|holanda)\b/i],
+  ["Turquia", "🇹🇷", /\b(turkey|turkish|türkiye|turquia)\b/i],
+  ["Argentina", "🇦🇷", /\b(argentina|argentine)\b/i],
+  ["Escócia", "🇬🇧", /\b(scotland|scottish|escocia|escócia)\b/i],
+  ["Bélgica", "🇧🇪", /\b(belgium|belgian|belgica|bélgica)\b/i],
+  ["Arábia Saudita", "🇸🇦", /\b(saudi arabia|saudi|arábia saudita)\b/i],
+  ["Irão", "🇮🇷", /\b(iran|iranian|irão|irao)\b/i],
+  ["Kuwait", "🇰🇼", /\b(kuwait|kuwaiti)\b/i],
 ];
 function explicitCompetitionCountry(name) {
   return COMPETITION_COUNTRY_LABELS.find(([, , pattern]) => pattern.test(String(name || ""))) || null;
