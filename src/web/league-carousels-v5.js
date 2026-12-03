@@ -97,7 +97,7 @@
           </div>
         </header>
         <div class="league-carousel-track" data-league-carousel="${key}" role="region" aria-label="${name}" tabindex="0">
-          ${group.matches.map(fixtureRow).join("")}
+          ${group.matches.map((match) => fixtureRow(match).replace("<time>", `<time>${escapeHtml(match.fixture_date || "")} · `)).join("")}
         </div>
       </section>`;
     }).join("") || `<div class="market-empty"><i data-lucide="calendar-x"></i><span>${uiText("betting.no_matches")}</span></div>`;
@@ -183,7 +183,7 @@
     }, true);
     document.addEventListener("fmodd:localechange", () => { signature = ""; });
     // The original boot may have started before this optional module loaded.
-    if ($("#page-betting") && !app.selectedMatch) renderFixtures();
+    if ($("#page-betting") && app.state?.data_scope_id && !app.selectedMatch) renderFixtures();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, {once:true});
   else init();
