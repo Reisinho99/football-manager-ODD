@@ -31,7 +31,7 @@ jobs:
       - name: Validate visual-upgrade CSS syntax
         run: |
           python -m pip install tinycss2==1.4.0
-          python -c "import pathlib,tinycss2; files=['src/web/visual-upgrade.css','src/web/stadium-rework.css']; errors=[(p,n) for p in files for n in tinycss2.parse_stylesheet(pathlib.Path(p).read_text(encoding='utf-8'),skip_whitespace=True,skip_comments=True) if n.type=='error']; assert not errors, errors; print('Visual CSS files parsed successfully')"
+          python -c "import pathlib,tinycss2; files=['src/web/visual-upgrade.css','src/web/stadium-rework.css','src/web/matchcards-v3.css']; errors=[(p,n) for p in files for n in tinycss2.parse_stylesheet(pathlib.Path(p).read_text(encoding='utf-8'),skip_whitespace=True,skip_comments=True) if n.type=='error']; assert not errors, errors; print('Visual CSS files parsed successfully')"
       - name: Test logo index under concurrent HTTP requests
         run: |
           $env:PYTHONPATH = "src"
@@ -62,7 +62,8 @@ jobs:
                 $page = Invoke-WebRequest -Uri "http://127.0.0.1:7857/" -TimeoutSec 2
                 $css = Invoke-WebRequest -Uri "http://127.0.0.1:7857/visual-upgrade.css" -TimeoutSec 2
                 $stadium = Invoke-WebRequest -Uri "http://127.0.0.1:7857/stadium-rework.css" -TimeoutSec 2
-                if ($null -ne $status.logo_count -and $page.StatusCode -eq 200 -and $css.StatusCode -eq 200 -and $stadium.StatusCode -eq 200 -and $page.Content.Contains("stadium-rework.css") -and $stadium.Content.Contains("FMODD STADIUM")) { $ready = $true; break }
+                $matchcards = Invoke-WebRequest -Uri "http://127.0.0.1:7857/matchcards-v3.css" -TimeoutSec 2
+                if ($null -ne $status.logo_count -and $page.StatusCode -eq 200 -and $css.StatusCode -eq 200 -and $stadium.StatusCode -eq 200 -and $page.Content.Contains("stadium-rework.css") -and $stadium.Content.Contains("FMODD STADIUM") -and $matchcards.StatusCode -eq 200 -and $page.Content.Contains("matchcards-v3.css") -and $matchcards.Content.Contains("FMODD Matchcards 3.0")) { $ready = $true; break }
               } catch {}
             }
             if (-not $ready) { throw "FMODD EXE did not serve the expected API and homepage" }
