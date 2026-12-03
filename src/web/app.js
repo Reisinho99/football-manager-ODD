@@ -2078,8 +2078,17 @@ async function request(path, options = {}) {
     return payload;
   } catch (error) {
     if (timedOut) {
-      const error = new Error(timeoutMessage || uiText("request.read_timeout"));
+      // Report only the local API route (never query parameters or POST data).
+      // This tells us which real operation expired without guessing from a
+      // generic toast, and without exposing save contents in the UI.
+      const requestRoute = String(path || "").split("?")[0];
+      const requestDuration = Math.round(timeoutMs / 1000);
+      console.warn("FMODD local read timeout", {route:requestRoute, seconds:requestDuration});
+      const diagnostic = !mutating && requestRoute.startsWith("/api/")
+        ? ` (${requestRoute}, ${requestDuration}s)` : "";
+      const error = new Error((timeoutMessage || uiText("request.read_timeout")) + diagnostic);
       error.code = "REQUEST_TIMEOUT";
+      error.route = requestRoute;
       finishOperationRecord(operationRecordId, "interrupted", error.message);
       throw error;
     }
@@ -2223,6 +2232,10 @@ function cancelDataPrewarm({clearVersions = false} = {}) {
 }
 
 function dataPrewarmCanRun() {
+  // The betting page performs live market and logo reads. Prewarming entire
+  // world/roster/relations datasets here can compete with those visible reads.
+  // Leave them lazy until the user navigates away from the betting desk.
+  if (app.page === "betting") return false;
   if (!isSaveConnected() || document.visibilityState === "hidden") return false;
   if (app.mutationRequestsInFlight?.size) return false;
   if (app.state?.save_change_pending) return false;
