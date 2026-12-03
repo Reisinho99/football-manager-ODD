@@ -1,0 +1,63 @@
+name: FMODD experimental WebView2 desktop EXE
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/tcm24-desktop-exe.yml"
+      - "scripts/fmodd_tcm24_desktop.py"
+      - "src/fmodd_desktop.py"
+      - "src/desktop/**"
+      - "scripts/restore_webview2.py"
+      - "src/web/**"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Install build dependencies
+        run: |
+          python -m pip install pyinstaller==6.11.1 tinycss2==1.4.0
+      - name: Validate frontend syntax and theme styles
+        shell: pwsh
+        run: |
+          python -c "import pathlib,tinycss2; files=['src/web/visual-upgrade.css','src/web/stadium-rework.css','src/web/matchcards-v3.css','src/web/discovery-v4.css','src/web/league-carousels-v5.css']; errors=[(p,n) for p in files for n in tinycss2.parse_stylesheet(pathlib.Path(p).read_text(encoding='utf-8'),skip_whitespace=True,skip_comments=True) if n.type=='error']; assert not errors, errors"
+          node --check src/web/league-carousels-v5.js
+      - name: Build native dependencies
+        run: |
+          python scripts/build_rust_native.py
+          python scripts/build_cpp_hook_core.py
+      - name: Generate native integrity manifest
+        run: python scripts/create_tcm24_integrity_manifest.py
+      - name: Restore pinned WebView2 SDK
+        run: python scripts/restore_webview2.py
+      - name: Compile desktop WebView2 host
+        run: dotnet build src/desktop/WebViewHost.csproj --configuration Release
+      - name: Package native desktop EXE
+        shell: pwsh
+        run: |
+          python -m PyInstaller --noconfirm --clean --onedir --contents-directory . --windowed --name FMODD-TCM24-Desktop-Preview --paths src --collect-submodules tools --collect-submodules fm_collector --hidden-import tools._release_integrity --add-data "src/web;web" --add-data "src/build/desktop_host;desktop_host" --add-binary "src/build/rust_native/fmodd_native_core.dll;tools" --add-binary "src/build/cpp_native/fmodd_hook_core.dll;tools" scripts/fmodd_tcm24_desktop.py
+          $hostExe = "src/desktop/bin/Release/net48/FMODD.WebViewHost.exe"
+          if (!(Test-Path $hostExe)) { throw "WebViewHost compilation output not found" }
+          Copy-Item $hostExe "dist/FMODD-TCM24-Desktop-Preview/desktop_host/FMODD.WebViewHost.exe"
+          if (!(Test-Path "dist/FMODD-TCM24-Desktop-Preview/FMODD-TCM24-Desktop-Preview.exe")) { throw "Desktop executable missing" }
+      - name: Publish desktop preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: FMODD-TCM24-Desktop-Preview-Windows
+          path: dist/FMODD-TCM24-Desktop-Preview/
+          retention-days: 14
+          if-no-files-found: error
+
+# Experimental preview; intentionally isolated from Documents/FMODD official saves.
