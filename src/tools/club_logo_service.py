@@ -8,6 +8,7 @@ from __future__ import annotations
 from functools import lru_cache
 import os
 from pathlib import Path
+import threading
 
 from tools.club_logo_index import LogoIndex, index_club_logos
 
@@ -20,13 +21,20 @@ def graphics_root() -> Path:
     return Path.home() / "Documents" / "Sports Interactive" / "Football Manager 2024" / "graphics"
 
 
+_INDEX_BUILD_LOCK = threading.Lock()
+
+
 @lru_cache(maxsize=4)
 def _load_index(root: str) -> LogoIndex:
     return index_club_logos(root)
 
 
 def logo_index() -> LogoIndex:
-    return _load_index(str(graphics_root().resolve()))
+    # The HTTP server is threaded: lru_cache alone may run the first index
+    # build concurrently for every initial image request. Serialize cache
+    # population so hundreds of logo GETs scan TCM24 only once.
+    with _INDEX_BUILD_LOCK:
+        return _load_index(str(graphics_root().resolve()))
 
 
 def logo_status() -> dict[str, int | bool | str]:
