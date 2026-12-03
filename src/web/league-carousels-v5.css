@@ -183,3 +183,181 @@
   border-color:#456a52;
   color:#d5efdc;
 }
+
+/* Dark-mode geometry parity. Matchcards 3 only applied its layout to
+ * :root:not([data-theme="dark"]), so the original vertical fixture CSS took
+ * over when toggling themes. Keep the same grid in both themes. */
+:root[data-theme="dark"] #page-betting .workspace {
+  grid-template-columns:235px minmax(0,1fr) 298px;
+  gap:12px;
+}
+:root[data-theme="dark"] #page-betting :is(.competition-rail,.event-panel,.betslip) {
+  min-width:0;
+}
+:root[data-theme="dark"] #page-betting .fixtures {
+  min-width:0;
+  padding:0 11px 14px;
+  background:#13231d;
+}
+:root[data-theme="dark"] #page-betting .league-carousel-track .fixture-row,
+:root[data-theme="dark"] #page-betting .league-detail-match > .fixture-row {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-rows:auto minmax(58px,auto) 54px;
+  gap:7px 10px;
+  min-height:161px;
+  padding:13px 15px 14px;
+  border:1px solid #365447;
+  border-radius:13px;
+  background:#1b2d25;
+  color:#e0eee6;
+  align-content:start;
+}
+:root[data-theme="dark"] #page-betting .league-carousel-track .fixture-row:hover,
+:root[data-theme="dark"] #page-betting .league-detail-match > .fixture-row:hover {
+  background:#243c2f;
+  border-color:#528d6e;
+}
+:root[data-theme="dark"] #page-betting .league-carousel-track .fixture-row > .competition-name,
+:root[data-theme="dark"] #page-betting .league-detail-match > .fixture-row > .competition-name {
+  grid-column:1/-1;
+  grid-row:1;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  width:100%;
+  min-width:0;
+  min-height:27px;
+  padding:0 2px 6px;
+  border:0;
+  border-bottom:1px solid #395246;
+  color:#b6d2c3;
+  font-size:13px;
+  font-weight:650;
+  text-align:left;
+}
+:root[data-theme="dark"] #page-betting .league-carousel-track .fixture-row > .competition-name time,
+:root[data-theme="dark"] #page-betting .league-detail-match > .fixture-row > .competition-name time {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  margin-left:auto;
+  color:#9bdab6;
+  font-weight:800;
+  white-space:normal;
+}
+:root[data-theme="dark"] #page-betting .league-carousel-track .fixture-row > .teams,
+:root[data-theme="dark"] #page-betting .league-detail-match > .fixture-row > .teams {
+  grid-column:1/-1;
+  grid-row:2;
+  min-width:0;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;
+  gap:7px;
+  overflow:visible;
+}
+:root[data-theme="dark"] #page-betting .league-carousel-track .fixture-row .team-side,
+:root[data-theme="dark"] #page-betting .league-detail-match .fixture-row .team-side {
+  min-width:0;
+  gap:5px;
+}
+:root[data-theme="dark"] #page-betting .league-carousel-track .fixture-row .team-name-stack,
+:root[data-theme="dark"] #page-betting .league-detail-match .fixture-row .team-name-stack {
+  min-width:0;
+  max-width:100%;
+}
+:root[data-theme="dark"] #page-betting .league-carousel-track .fixture-row .team-name-card,
+:root[data-theme="dark"] #page-betting .league-detail-match .fixture-row .team-name-card {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  width:auto;
+  max-width:100%;
+  min-height:40px;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  overflow:visible;
+  font-size:14px;
+  font-weight:750;
+  line-height:1.28;
+  color:#e4f3ea;
+}
+:root[data-theme="dark"] #page-betting .league-carousel-track .fixture-row .home-team .team-name-card,
+:root[data-theme="dark"] #page-betting .league-detail-match .fixture-row .home-team .team-name-card {
+  flex-direction:row-reverse;
+  text-align:right;
+}
+:root[data-theme="dark"] #page-betting .league-carousel-track .fixture-row .away-team .team-name-card,
+:root[data-theme="dark"] #page-betting .league-detail-match .fixture-row .away-team .team-name-card {
+  flex-direction:row;
+  text-align:left;
+}
+:root[data-theme="dark"] #page-betting .league-carousel-track .fixture-row .fixture-club-crest {
+  width:29px;height:29px;flex:0 0 29px;object-fit:contain;
+}
+:root[data-theme="dark"] #page-betting .league-detail-match .fixture-row .fixture-club-crest {
+  width:45px;height:45px;flex:0 0 45px;object-fit:contain;
+}
+:root[data-theme="dark"] #page-betting .league-carousel-track .fixture-row > .odds-button,
+:root[data-theme="dark"] #page-betting .league-detail-match > .fixture-row > .odds-button {
+  grid-row:3;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  min-height:54px;
+  padding:6px;
+  border:1px solid #3c594c;
+  border-radius:9px;
+  background:#243e32;
+  color:#ddf0e5;
+}
+:root[data-theme="dark"] #page-betting .league-carousel-track .fixture-row > .odds-button:nth-last-child(3),
+:root[data-theme="dark"] #page-betting .league-detail-match > .fixture-row > .odds-button:nth-last-child(3) {grid-column:1;}
+:root[data-theme="dark"] #page-betting .league-carousel-track .fixture-row > .odds-button:nth-last-child(2),
+:root[data-theme="dark"] #page-betting .league-detail-match > .fixture-row > .odds-button:nth-last-child(2) {grid-column:2;}
+:root[data-theme="dark"] #page-betting .league-carousel-track .fixture-row > .odds-button:last-child,
+:root[data-theme="dark"] #page-betting .league-detail-match > .fixture-row > .odds-button:last-child {grid-column:3;}
+:root[data-theme="dark"] #page-betting .league-carousel-track .fixture-row > .odds-button:nth-last-child(3)::before,
+:root[data-theme="dark"] #page-betting .league-detail-match > .fixture-row > .odds-button:nth-last-child(3)::before {content:"1";}
+:root[data-theme="dark"] #page-betting .league-carousel-track .fixture-row > .odds-button:nth-last-child(2)::before,
+:root[data-theme="dark"] #page-betting .league-detail-match > .fixture-row > .odds-button:nth-last-child(2)::before {content:"X";}
+:root[data-theme="dark"] #page-betting .league-carousel-track .fixture-row > .odds-button:last-child::before,
+:root[data-theme="dark"] #page-betting .league-detail-match > .fixture-row > .odds-button:last-child::before {content:"2";}
+:root[data-theme="dark"] #page-betting .league-carousel-track .fixture-row > .odds-button::before,
+:root[data-theme="dark"] #page-betting .league-detail-match > .fixture-row > .odds-button::before {
+  display:block;color:#a0bfb0;font-size:12px;
+}
+:root[data-theme="dark"] #page-betting .league-carousel-track .fixture-row > .odds-button.chosen,
+:root[data-theme="dark"] #page-betting .league-detail-match > .fixture-row > .odds-button.chosen {
+  background:#117c53;border-color:#42b282;color:#fff;
+}
+:root[data-theme="dark"] #page-betting .league-detail-match > .inline-market {
+  display:block;
+  min-width:0;
+  width:100%;
+  overflow:hidden;
+  container-type:inline-size;
+  border:1px solid #355545;
+  border-radius:10px;
+  background:#192c22;
+}
+:root[data-theme="dark"] #page-betting .rail-search {
+  min-width:0;
+}
+@media (max-width:1600px) and (min-width:1181px) {
+  :root[data-theme="dark"] #page-betting .workspace {
+    grid-template-columns:215px minmax(0,1fr) 276px;gap:10px;
+  }
+}
+@media (max-width:1180px) and (min-width:761px) {
+  :root[data-theme="dark"] #page-betting .workspace {
+    grid-template-columns:195px minmax(520px,1fr);gap:10px;
+  }
+}
+@media (max-width:760px) {
+  :root[data-theme="dark"] #page-betting .workspace {display:block;}
+}
