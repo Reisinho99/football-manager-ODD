@@ -1,0 +1,65 @@
+name: FMODD GAME_MATCH Locator Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/fmodd-game-match-locator-v1
+    paths:
+      - '.github/workflows/fmodd-game-match-locator.yml'
+      - 'scripts/fmodd_game_match_locator.py'
+  pull_request:
+    paths:
+      - ".github/workflows/fmodd-game-match-locator.yml"
+      - "scripts/fmodd_game_match_locator.py"
+      - "src/tools/preview_cup_odds.py"
+      - "src/tools/initial_data_audit.py"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install packaging dependency
+        run: python -m pip install pyinstaller==6.11.1
+      - name: Build native FMODD libraries
+        run: |
+          python scripts/build_rust_native.py
+          python scripts/build_cpp_hook_core.py
+      - name: Generate native integrity manifest
+        run: python scripts/create_tcm24_integrity_manifest.py
+      - name: Validate source
+        run: python -m py_compile scripts/fmodd_game_match_locator.py
+      - name: Validate GAME_MATCH layout and scan self-test
+        env:
+          PYTHONPATH: src
+        run: python scripts/fmodd_game_match_locator.py --self-test
+      - name: Build standalone Windows EXE
+        run: |
+          python -m PyInstaller --noconfirm --clean --onedir --contents-directory . --console --name FMODD-GAME-MATCH-Locator --paths src --collect-submodules tools --collect-submodules fm_collector --hidden-import tools._release_integrity --add-binary "src/build/rust_native/fmodd_native_core.dll;tools" --add-binary "src/build/cpp_native/fmodd_hook_core.dll;tools" scripts/fmodd_game_match_locator.py
+      - name: Validate Windows startup
+        shell: pwsh
+        run: |
+          & "dist/FMODD-GAME-MATCH-Locator/FMODD-GAME-MATCH-Locator.exe" --help
+          if ($LASTEXITCODE -ne 0) { throw "GAME_MATCH Locator help failed" }
+          & "dist/FMODD-GAME-MATCH-Locator/FMODD-GAME-MATCH-Locator.exe" --self-test
+          if ($LASTEXITCODE -ne 0) { throw "GAME_MATCH Locator bundled self-test failed" }
+      - name: Include launch helper that keeps console open
+        shell: pwsh
+        run: |
+          $launcher = "@echo off`r`ncd /d %~dp0`r`necho FMODD GAME_MATCH Locator - diagnostico`r`nFMODD-GAME-MATCH-Locator.exe`r`necho.`r`necho Fim do programa. Em caso de erro, envia uma foto deste ecran.`r`npause`r`n"
+          [System.IO.File]::WriteAllText("dist/FMODD-GAME-MATCH-Locator/ABRIR-GAME-MATCH-LOCATOR.cmd", $launcher, [System.Text.Encoding]::ASCII)
+      - name: Publish Windows diagnostic
+        uses: actions/upload-artifact@v4
+        with:
+          name: FMODD-GAME-MATCH-Locator-Windows
+          path: dist/FMODD-GAME-MATCH-Locator/
+          retention-days: 14
+          if-no-files-found: error
