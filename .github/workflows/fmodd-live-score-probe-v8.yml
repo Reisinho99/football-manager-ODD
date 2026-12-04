@@ -38,6 +38,8 @@ jobs:
       - name: Validate source
         run: python -m py_compile scripts/fmodd_live_score_probe_v10.py
       - name: Validate score correlation and reversed-goal self-test
+        env:
+          PYTHONPATH: src
         run: python scripts/fmodd_live_score_probe_v10.py --self-test
       - name: Build standalone Windows EXE
         run: |
@@ -53,7 +55,7 @@ jobs:
         shell: pwsh
         run: |
           $launcher = "@echo off`r`ncd /d %~dp0`r`necho FMODD Score Probe 10 - diagnostico`r`nFMODD-Live-Score-Probe-10.exe`r`necho.`r`necho Fim do programa. Em caso de erro, envia uma foto deste ecran.`r`npause`r`n"
-          [System.IO.File]::WriteAllText("dist/FMODD-Live-Score-Probe-10/ABRIR-PROBE-9.cmd", $launcher, [System.Text.Encoding]::ASCII)
+          [System.IO.File]::WriteAllText("dist/FMODD-Live-Score-Probe-10/ABRIR-PROBE-10.cmd", $launcher, [System.Text.Encoding]::ASCII)
       - name: Publish Windows diagnostic
         uses: actions/upload-artifact@v4
         with:
