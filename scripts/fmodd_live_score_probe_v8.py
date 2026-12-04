@@ -175,6 +175,12 @@ def main():
             blocks_again, second_stats = capture(reader, layout, base, regions)
             stable = {key: blob for key, blob in blocks.items()
                       if blocks_again.get(key) == blob}
+            session_blob = stable.get("session_0")
+            stats["native_match_minute"] = (
+                struct.unpack_from("<I", session_blob, 0xE8)[0]
+                if session_blob is not None and len(session_blob) >= 0xEC
+                else None
+            )
             stats["stable_blocks"] = len(stable)
             stats["unstable_blocks"] = len(blocks) - len(stable)
             stats["second_read_failures"] = second_stats["read_failures"]
