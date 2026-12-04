@@ -327,5 +327,11 @@ if __name__ == "__main__":
         print("\nCancelado.")
         raise SystemExit(130)
     except Exception as exc:
-        print(f"\nErro no diagnóstico: {exc}")
+        import traceback
+        print(f"\nErro no diagnóstico: {exc}", flush=True)
+        traceback.print_exc()
+        try:
+            input("\nPressiona ENTER para fechar e envia-me o erro acima: ")
+        except (EOFError, KeyboardInterrupt):
+            pass
         raise SystemExit(1)
