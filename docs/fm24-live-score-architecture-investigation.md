@@ -31,7 +31,7 @@ FIXTURE [vtable RVA: 0x5A25F58]
 FIXTURE_RESULT [vtable RVA: 0x5608078]
     +0x08 -> home TEAM*
     +0x10 -> away TEAM*
-    +0x60 -> home goals (FM24 default offset 0x64? VERIFY BELOW)
+    +0x64 -> home goals (FM24 layout)
     +0x68 -> away goals
     +0x70 -> result-event detail root
 ```
