@@ -247,10 +247,18 @@ def main():
             stable = {key: blob for key, blob in blocks.items()
                       if blocks_again.get(key) == blob}
             session_blob = stable.get("session_0")
-            stats["native_match_minute"] = (
+            minute_raw = (
                 struct.unpack_from("<I", session_blob, 0xE8)[0]
                 if session_blob is not None and len(session_blob) >= 0xEC
                 else None
+            )
+            # Probe 8 observed 0xD0A70000+ values at this offset: never
+            # mislabel those unexplained bitfields as a genuine minute.
+            stats["clock_field_raw_hex"] = (
+                hex(minute_raw) if minute_raw is not None else None
+            )
+            stats["verified_minute_candidate"] = (
+                minute_raw if minute_raw is not None and minute_raw <= 150 else None
             )
             stats["stable_blocks"] = len(stable)
             stats["unstable_blocks"] = len(blocks) - len(stable)
