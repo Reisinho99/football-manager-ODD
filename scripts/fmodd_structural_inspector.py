@@ -69,7 +69,7 @@ def vector_pointers(reader, address, *, max_items):
     ) if header and len(header) == 24 else None
     if info is None:
         return {"status": "invalid", "count": None}, []
-    begin, end, _capacity, count = info
+    begin, end, _capacity, count, _capacity_count = info
     if count > max_items:
         return {"status": "too_many", "count": count}, []
     if not count:
