@@ -228,9 +228,16 @@ def main():
         if layout.key != "fm24":
             raise RuntimeError("Este diagnóstico requer FM24.")
         base = module.base_address
-        engine = read_match_engine_state_from_reader(reader, layout, base)
-        if not engine.get("active"):
-            raise RuntimeError("Entra primeiro no ecrã de uma partida.")
+        # The validated GAME_MATCH_SESSION vector is authoritative here.
+        # Some FM24 views report an inactive generic state even while the
+        # actual match session is present. Never scan if validation fails.
+        sessions = native_sessions(reader, layout, base)
+        if not sessions:
+            raise RuntimeError(
+                "Não foi encontrada nenhuma GAME_MATCH_SESSION ativa. "
+                "Abre o relvado da partida e deixa o cronómetro visível."
+            )
+        print(f"Sessão nativa validada: {len(sessions)}", flush=True)
         regions = list(iter_readable_regions(reader.process))
         for index in range(1, MAX_CHECKPOINTS + 1):
             score = score_prompt(index)
