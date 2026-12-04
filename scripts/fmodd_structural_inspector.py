@@ -115,7 +115,6 @@ def short_vector_event_summary(reader, result_addr, layout):
     root = reader.ptr(result_addr + layout.result_event_root_offset)
     if not valid_pointer(root):
         return {"status": "no_event_root", "candidate_goals": [h, a]}
-    header, _ = vector_pointers  , None
     # Unlike pointer vectors, goal-event records are compact <IHH> records.
     raw = reader.bytes(root, 24)
     if not raw or len(raw) != 24:
