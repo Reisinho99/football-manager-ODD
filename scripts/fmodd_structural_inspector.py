@@ -306,8 +306,11 @@ def self_test():
         def ptr(self, a):
             return self.ptrs.get(a)
         def bytes(self, a, n):
-            value = self.memory.get(a)
-            return value[:n] if value is not None and len(value)>=n else None
+            for start, data in self.memory.items():
+                offset = a - start
+                if 0 <= offset and offset + n <= len(data):
+                    return data[offset:offset+n]
+            return None
     class Obj:
         pass
     module = Obj()
