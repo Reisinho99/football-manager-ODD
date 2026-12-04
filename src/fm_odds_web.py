@@ -23172,6 +23172,18 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
         query = parse_qs(parsed.query)
+        if path == "/api/live-match-clock":
+            # Experimental, read-only FM24 native session snapshot.
+            # Do not publish a stale minute if memory work is busy.
+            if not self.state.memory_lock.acquire(blocking=False):
+                return self._json(HTTPStatus.OK, {
+                    "status": "busy", "source": "native_fm24",
+                })
+            try:
+                from tools.live_match_clock import snapshot as live_clock_snapshot
+                return self._json(HTTPStatus.OK, live_clock_snapshot())
+            finally:
+                self.state.memory_lock.release()
         if path == "/api/club-logo-status":
             return self._json(HTTPStatus.OK, logo_status())
         if path == "/api/club-logo":
