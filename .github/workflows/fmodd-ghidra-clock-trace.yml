@@ -1,0 +1,29 @@
+name: FMODD Ghidra session-clock script checks
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/fmodd-session-clock-code-trace-v1
+    paths:
+      - 'scripts/ghidra/fmodd_ghidra_session_clock.py'
+      - 'scripts/test_fmodd_clock_trace_config.py'
+      - '.github/workflows/fmodd-ghidra-clock-trace.yml'
+  pull_request:
+    paths:
+      - 'scripts/ghidra/fmodd_ghidra_session_clock.py'
+      - 'scripts/test_fmodd_clock_trace_config.py'
+
+permissions:
+  contents: read
+
+jobs:
+  source-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate Ghidra Python script and 30 targeted methods
+        run: python scripts/test_fmodd_clock_trace_config.py
