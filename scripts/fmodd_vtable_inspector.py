@@ -165,10 +165,10 @@ def self_test():
     f=Fake()
     f.mem[base+0x200]=struct.pack("<"+("Q"*MAX_SLOTS),*(
         [base+0x3000,base+0x3100,base+0x4000]+[0]*(MAX_SLOTS-3)))
-    f.mem[base+0x300]=struct.pack("<"+("Q"*MAX_SLOTS),*(
+    f.mem[base+0x500]=struct.pack("<"+("Q"*MAX_SLOTS),*(
         [base+0x3000,base+0x3300,base+0x4000]+[0]*(MAX_SLOTS-3)))
     first=table_metadata(f,base,0x10000,[(0x3000,0x4000)],"one",0x200)
-    other=table_metadata(f,base,0x10000,[(0x3000,0x4000)],"two",0x300)
+    other=table_metadata(f,base,0x10000,[(0x3000,0x4000)],"two",0x500)
     assert first["executable_prefix_count"]==2
     assert first["slots"][2]["kind"]=="non_executable"
     assert compare_tables(first,other)["shared_executable_rvas"]==["0x3000"]
