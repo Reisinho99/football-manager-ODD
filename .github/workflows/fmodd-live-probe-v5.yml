@@ -33,16 +33,16 @@ jobs:
         run: python -m py_compile scripts/fmodd_live_probe_v5.py
       - name: Build standalone Windows EXE
         run: |
-          python -m PyInstaller --noconfirm --clean --onedir --contents-directory . --console --name FMODD-Live-Probe-4 --paths src --collect-submodules tools --collect-submodules fm_collector --hidden-import tools._release_integrity --add-binary "src/build/rust_native/fmodd_native_core.dll;tools" --add-binary "src/build/cpp_native/fmodd_hook_core.dll;tools" scripts/fmodd_live_probe_v5.py
+          python -m PyInstaller --noconfirm --clean --onedir --contents-directory . --console --name FMODD-Live-Probe-5 --paths src --collect-submodules tools --collect-submodules fm_collector --hidden-import tools._release_integrity --add-binary "src/build/rust_native/fmodd_native_core.dll;tools" --add-binary "src/build/cpp_native/fmodd_hook_core.dll;tools" scripts/fmodd_live_probe_v5.py
       - name: Validate Windows startup
         shell: pwsh
         run: |
-          & "dist/FMODD-Live-Probe-4/FMODD-Live-Probe-4.exe" --help
+          & "dist/FMODD-Live-Probe-5/FMODD-Live-Probe-5.exe" --help
           if ($LASTEXITCODE -ne 0) { throw "Probe 5 startup failed" }
       - name: Publish Windows diagnostic
         uses: actions/upload-artifact@v4
         with:
-          name: FMODD-Live-Probe-4-Windows
-          path: dist/FMODD-Live-Probe-4/
+          name: FMODD-Live-Probe-5-Windows
+          path: dist/FMODD-Live-Probe-5/
           retention-days: 14
           if-no-files-found: error
