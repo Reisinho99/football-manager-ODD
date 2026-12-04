@@ -1,0 +1,65 @@
+name: FMODD GAME_MATCH Relationships Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/fmodd-game-match-relationships-v1
+    paths:
+      - '.github/workflows/fmodd-game-match-relationships.yml'
+      - 'scripts/fmodd_game_match_relationships.py'
+  pull_request:
+    paths:
+      - ".github/workflows/fmodd-game-match-relationships.yml"
+      - "scripts/fmodd_game_match_relationships.py"
+      - "src/tools/preview_cup_odds.py"
+      - "src/tools/initial_data_audit.py"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install packaging dependency
+        run: python -m pip install pyinstaller==6.11.1
+      - name: Build native FMODD libraries
+        run: |
+          python scripts/build_rust_native.py
+          python scripts/build_cpp_hook_core.py
+      - name: Generate native integrity manifest
+        run: python scripts/create_tcm24_integrity_manifest.py
+      - name: Validate source
+        run: python -m py_compile scripts/fmodd_game_match_relationships.py
+      - name: Validate two-snapshot relationship self-test
+        env:
+          PYTHONPATH: src
+        run: python scripts/fmodd_game_match_relationships.py --self-test
+      - name: Build standalone Windows EXE
+        run: |
+          python -m PyInstaller --noconfirm --clean --onedir --contents-directory . --console --name FMODD-GAME-MATCH-Relationships --paths src --collect-submodules tools --collect-submodules fm_collector --hidden-import tools._release_integrity --add-binary "src/build/rust_native/fmodd_native_core.dll;tools" --add-binary "src/build/cpp_native/fmodd_hook_core.dll;tools" scripts/fmodd_game_match_relationships.py
+      - name: Validate Windows startup
+        shell: pwsh
+        run: |
+          & "dist/FMODD-GAME-MATCH-Relationships/FMODD-GAME-MATCH-Relationships.exe" --help
+          if ($LASTEXITCODE -ne 0) { throw "GAME_MATCH Relationships help failed" }
+          & "dist/FMODD-GAME-MATCH-Relationships/FMODD-GAME-MATCH-Relationships.exe" --self-test
+          if ($LASTEXITCODE -ne 0) { throw "GAME_MATCH Relationships bundled self-test failed" }
+      - name: Include launch helper that keeps console open
+        shell: pwsh
+        run: |
+          $launcher = "@echo off`r`ncd /d %~dp0`r`necho FMODD GAME_MATCH Relationships - diagnostico`r`nFMODD-GAME-MATCH-Relationships.exe`r`necho.`r`necho Fim do programa. Em caso de erro, envia uma foto deste ecran.`r`npause`r`n"
+          [System.IO.File]::WriteAllText("dist/FMODD-GAME-MATCH-Relationships/ABRIR-RELACOES-GAME-MATCH.cmd", $launcher, [System.Text.Encoding]::ASCII)
+      - name: Publish Windows diagnostic
+        uses: actions/upload-artifact@v4
+        with:
+          name: FMODD-GAME-MATCH-Relationships-Windows
+          path: dist/FMODD-GAME-MATCH-Relationships/
+          retention-days: 14
+          if-no-files-found: error
