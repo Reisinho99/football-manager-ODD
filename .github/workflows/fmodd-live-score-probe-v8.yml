@@ -2,6 +2,12 @@ name: FMODD Native Match Live Score Probe 8
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/fmodd-live-score-probe-v8
+    paths:
+      - '.github/workflows/fmodd-live-score-probe-v8.yml'
+      - 'scripts/fmodd_live_score_probe_v8.py'
   pull_request:
     paths:
       - ".github/workflows/fmodd-live-score-probe-v8.yml"
