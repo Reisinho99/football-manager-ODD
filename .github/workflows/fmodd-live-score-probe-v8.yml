@@ -1,0 +1,54 @@
+name: FMODD Native Match Live Score Probe 8
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/fmodd-live-score-probe-v8
+    paths:
+      - '.github/workflows/fmodd-live-score-probe-v8.yml'
+      - 'scripts/fmodd_live_score_probe_v8.py'
+  pull_request:
+    paths:
+      - ".github/workflows/fmodd-live-score-probe-v8.yml"
+      - "scripts/fmodd_live_score_probe_v8.py"
+      - "src/tools/preview_cup_odds.py"
+      - "src/tools/initial_data_audit.py"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install packaging dependency
+        run: python -m pip install pyinstaller==6.11.1
+      - name: Build native FMODD libraries
+        run: |
+          python scripts/build_rust_native.py
+          python scripts/build_cpp_hook_core.py
+      - name: Generate native integrity manifest
+        run: python scripts/create_tcm24_integrity_manifest.py
+      - name: Validate source
+        run: python -m py_compile scripts/fmodd_live_score_probe_v8.py
+      - name: Build standalone Windows EXE
+        run: |
+          python -m PyInstaller --noconfirm --clean --onedir --contents-directory . --console --name FMODD-Live-Score-Probe-8 --paths src --collect-submodules tools --collect-submodules fm_collector --hidden-import tools._release_integrity --add-binary "src/build/rust_native/fmodd_native_core.dll;tools" --add-binary "src/build/cpp_native/fmodd_hook_core.dll;tools" scripts/fmodd_live_score_probe_v8.py
+      - name: Validate Windows startup
+        shell: pwsh
+        run: |
+          & "dist/FMODD-Live-Score-Probe-8/FMODD-Live-Score-Probe-8.exe" --help
+          if ($LASTEXITCODE -ne 0) { throw "Score Probe 8 startup failed" }
+      - name: Publish Windows diagnostic
+        uses: actions/upload-artifact@v4
+        with:
+          name: FMODD-Live-Score-Probe-8-Windows
+          path: dist/FMODD-Live-Score-Probe-8/
+          retention-days: 14
+          if-no-files-found: error
