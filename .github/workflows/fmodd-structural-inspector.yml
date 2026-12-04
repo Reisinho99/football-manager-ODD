@@ -55,7 +55,7 @@ jobs:
         shell: pwsh
         run: |
           $launcher = "@echo off`r`ncd /d %~dp0`r`necho FMODD Structural Inspector - diagnostico`r`nFMODD-Structural-Inspector.exe`r`necho.`r`necho Fim do programa. Em caso de erro, envia uma foto deste ecran.`r`npause`r`n"
-          [System.IO.File]::WriteAllText("dist/FMODD-Structural-Inspector/ABRIR-PROBE-10.cmd", $launcher, [System.Text.Encoding]::ASCII)
+          [System.IO.File]::WriteAllText("dist/FMODD-Structural-Inspector/ABRIR-INSPECTOR.cmd", $launcher, [System.Text.Encoding]::ASCII)
       - name: Publish Windows diagnostic
         uses: actions/upload-artifact@v4
         with:
