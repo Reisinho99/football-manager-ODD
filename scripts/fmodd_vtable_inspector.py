@@ -82,13 +82,17 @@ def table_metadata(reader, base, image_size, executable_ranges, name, table_rva)
 def compare_tables(a,b):
     if a.get("status")!="ok" or b.get("status")!="ok":
         return {"status":"unavailable"}
-    left={p["rva"] for p in a["slots"] if p["kind"]=="executable"}
-    right={p["rva"] for p in b["slots"] if p["kind"]=="executable"}
+    # Only each table's initial contiguous executable entries are within
+    # its observed prefix. A fixed-size read crosses adjacent vtables!
+    left={p["rva"] for p in a["slots"][:a["executable_prefix_count"]]
+          if p["kind"]=="executable"}
+    right={p["rva"] for p in b["slots"][:b["executable_prefix_count"]]
+           if p["kind"]=="executable"}
     return {
         "shared_executable_rvas":sorted(left&right,key=lambda x:int(x,16)),
         "shared_count":len(left&right),
         "relative_vtable_distance_bytes":int(b["vtable_rva"],16)-int(a["vtable_rva"],16),
-        "note":"Shared entries do not by themselves prove inheritance or scoreboard behavior.",
+        "note":"Compare only contiguous executable prefixes; fixed-size reads can overlap physically adjacent vtables. Prefix boundaries remain unproven.",
     }
 
 
@@ -172,6 +176,23 @@ def self_test():
     assert first["executable_prefix_count"]==2
     assert first["slots"][2]["kind"]=="non_executable"
     assert compare_tables(first,other)["shared_executable_rvas"]==["0x3000"]
+    # Regression: 0xD0-separated vtables overlap in the last 22 entries
+    # of a 48-slot read, but this MUST NOT count as shared class methods.
+    shifted=Fake()
+    vstart=0x5604e38
+    session=vstart+0xd0
+    base2=0x10000000
+    raw=bytearray(0x350)
+    for i,func in enumerate((0x244ab0,0x244730,0x2448a0,0x244840,0x2447b0)):
+        struct.pack_into("<Q",raw,i*8,base2+func)
+    for i in range(30):
+        struct.pack_into("<Q",raw,0xd0+i*8,base2+0x248000+i*16)
+    shifted.mem[base2+vstart]=bytes(raw)
+    va=table_metadata(shifted,base2,0x8000000,[(0x200000,0x300000)],"v",vstart)
+    vb=table_metadata(shifted,base2,0x8000000,[(0x200000,0x300000)],"s",session)
+    assert va["executable_prefix_count"]==5
+    assert vb["executable_prefix_count"]==30
+    assert compare_tables(va,vb)["shared_count"]==0
     assert classify_pointer(base-1,base,0x10000,[(0x3000,0x4000)])["rva"] is None
     print("VTable Inspector self-test OK: executables, invalid slots, cross-table shared pointers.")
 
