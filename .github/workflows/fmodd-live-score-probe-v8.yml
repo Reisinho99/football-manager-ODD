@@ -1,17 +1,17 @@
-name: FMODD Native Match Live Score Probe 9
+name: FMODD Native Match Live Score Probe 10
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - feature/fmodd-live-structural-score-probe-v9
+      - feature/fmodd-live-score-probe-v10
     paths:
       - '.github/workflows/fmodd-live-score-probe-v8.yml'
-      - 'scripts/fmodd_live_score_probe_v9.py'
+      - 'scripts/fmodd_live_score_probe_v10.py'
   pull_request:
     paths:
       - ".github/workflows/fmodd-live-score-probe-v8.yml"
-      - "scripts/fmodd_live_score_probe_v9.py"
+      - "scripts/fmodd_live_score_probe_v10.py"
       - "src/tools/preview_cup_odds.py"
       - "src/tools/initial_data_audit.py"
 
@@ -36,24 +36,28 @@ jobs:
       - name: Generate native integrity manifest
         run: python scripts/create_tcm24_integrity_manifest.py
       - name: Validate source
-        run: python -m py_compile scripts/fmodd_live_score_probe_v9.py
+        run: python -m py_compile scripts/fmodd_live_score_probe_v10.py
+      - name: Validate score correlation and reversed-goal self-test
+        run: python scripts/fmodd_live_score_probe_v10.py --self-test
       - name: Build standalone Windows EXE
         run: |
-          python -m PyInstaller --noconfirm --clean --onedir --contents-directory . --console --name FMODD-Live-Score-Probe-9 --paths src --collect-submodules tools --collect-submodules fm_collector --hidden-import tools._release_integrity --add-binary "src/build/rust_native/fmodd_native_core.dll;tools" --add-binary "src/build/cpp_native/fmodd_hook_core.dll;tools" scripts/fmodd_live_score_probe_v9.py
+          python -m PyInstaller --noconfirm --clean --onedir --contents-directory . --console --name FMODD-Live-Score-Probe-10 --paths src --collect-submodules tools --collect-submodules fm_collector --hidden-import tools._release_integrity --add-binary "src/build/rust_native/fmodd_native_core.dll;tools" --add-binary "src/build/cpp_native/fmodd_hook_core.dll;tools" scripts/fmodd_live_score_probe_v10.py
       - name: Validate Windows startup
         shell: pwsh
         run: |
-          & "dist/FMODD-Live-Score-Probe-9/FMODD-Live-Score-Probe-9.exe" --help
-          if ($LASTEXITCODE -ne 0) { throw "Score Probe 9 startup failed" }
+          & "dist/FMODD-Live-Score-Probe-10/FMODD-Live-Score-Probe-10.exe" --help
+          if ($LASTEXITCODE -ne 0) { throw "Score Probe 10 help failed" }
+          & "dist/FMODD-Live-Score-Probe-10/FMODD-Live-Score-Probe-10.exe" --self-test
+          if ($LASTEXITCODE -ne 0) { throw "Score Probe 10 bundled self-test failed" }
       - name: Include launch helper that keeps console open
         shell: pwsh
         run: |
-          $launcher = "@echo off`r`ncd /d %~dp0`r`necho FMODD Score Probe 9 - diagnostico`r`nFMODD-Live-Score-Probe-9.exe`r`necho.`r`necho Fim do programa. Em caso de erro, envia uma foto deste ecran.`r`npause`r`n"
-          [System.IO.File]::WriteAllText("dist/FMODD-Live-Score-Probe-9/ABRIR-PROBE-9.cmd", $launcher, [System.Text.Encoding]::ASCII)
+          $launcher = "@echo off`r`ncd /d %~dp0`r`necho FMODD Score Probe 10 - diagnostico`r`nFMODD-Live-Score-Probe-10.exe`r`necho.`r`necho Fim do programa. Em caso de erro, envia uma foto deste ecran.`r`npause`r`n"
+          [System.IO.File]::WriteAllText("dist/FMODD-Live-Score-Probe-10/ABRIR-PROBE-9.cmd", $launcher, [System.Text.Encoding]::ASCII)
       - name: Publish Windows diagnostic
         uses: actions/upload-artifact@v4
         with:
-          name: FMODD-Live-Score-Probe-9-Windows
-          path: dist/FMODD-Live-Score-Probe-9/
+          name: FMODD-Live-Score-Probe-10-Windows
+          path: dist/FMODD-Live-Score-Probe-10/
           retention-days: 14
           if-no-files-found: error
