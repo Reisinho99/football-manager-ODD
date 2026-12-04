@@ -366,7 +366,7 @@ def self_test():
     linked = session_info["typed_fixture_links"][0]["detail"]
     assert linked["result_team_pointers_match_fixture"]
     assert linked["events"]["event_sides"] == [1,1]
-    result[0x10] = 0
+    struct.pack_into("<Q", result, 0x10, 0x410000)
     f.memory[0x430000] = bytes(result)
     assert not inspect_fixture(f, 0x400000,layout,module)[
         "result_team_pointers_match_fixture"
