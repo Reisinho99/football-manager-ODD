@@ -234,15 +234,25 @@ def focus_read(reader, layout, base, regions):
     if pointer_bytes is None or len(pointer_bytes) != 8:
         return {"status": "pointer_slot_read_failed", "values": None}
     pointer = struct.unpack("<Q", pointer_bytes)[0]
+    # Preserve the actual eight bytes from this session slot, even if the
+    # numeric value is NOT a valid user-mode pointer. Without this information
+    # the previous diagnostics could only say "null" and teach us nothing
+    # about what +0xFD0 really stores.
+    details = {
+        "slot_raw_hex": pointer_bytes.hex(),
+        "slot_u64_hex": hex(pointer),
+        "slot_low_u32": struct.unpack_from("<I", pointer_bytes, 0)[0],
+        "slot_high_u32": struct.unpack_from("<I", pointer_bytes, 4)[0],
+    }
     if pointer == 0:
-        return {"status": "pointer_slot_zero", "values": None}
+        return {"status": "pointer_slot_zero", "values": None, **details}
     if pointer < 0x10000 or pointer > 0x7FFFFFFFFFFF:
-        return {"status": "pointer_slot_not_a_user_pointer", "values": None}
+        return {"status": "pointer_slot_not_a_user_pointer", "values": None, **details}
     if pointer % 8:
-        return {"status": "pointer_slot_unaligned", "values": None}
+        return {"status": "pointer_slot_unaligned", "values": None, **details}
     raw = read_process_memory(reader.process, pointer, 0x28)
     if raw is None or len(raw) != 0x28:
-        return {"status": "target_read_failed", "values": None}
+        return {"status": "target_read_failed", "values": None, **details}
     result = {}
     for off in FOCUS_OFFSETS:
         numeric = {}
@@ -250,7 +260,7 @@ def focus_read(reader, layout, base, regions):
             value = int.from_bytes(raw[off:off + width], "little")
             numeric["u%d" % (8 * width)] = value if value <= MAX_SCORE else None
         result[hex(off)] = numeric
-    return {"status": "ok", "values": result}
+    return {"status": "ok", "values": result, **details}
 
 
 
@@ -278,11 +288,15 @@ def focus_watch(reader, layout, base, regions, duration, output):
             compact = sample["values"]
             if compact is not None:
                 history.append({"elapsed_seconds": stamp, "values": compact})
+            # Save a change event only when the actual slot value, status or
+            # candidate fields change; 60 identical samples need one entry.
             signature = json.dumps(sample, sort_keys=True)
             if signature != last:
                 event = {"elapsed_seconds": stamp, **sample}
                 changes.append(event)
-                print("t=%.1fs %s %s" % (stamp, state, json.dumps(compact, sort_keys=True)))
+                slot_label = sample.get("slot_u64_hex", "not_read")
+                print("t=%.1fs %s slot=%s values=%s" % (
+                    stamp, state, slot_label, json.dumps(compact, sort_keys=True)))
                 last = signature
             time.sleep(1.0)
     except KeyboardInterrupt:
