@@ -1,0 +1,63 @@
+name: FMODD TCM24 Windows validation
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/tcm24-windows-validation.yml"
+      - "src/tools/club_logo_index.py"
+      - "src/tools/club_logo_service.py"
+      - "src/fm_odds_web.py"
+      - "src/tools/initial_data_audit.py"
+      - "src/tools/preview_cup_odds.py"
+      - "src/web/app.js"
+      - "src/web/app.css"
+      - "tests/test_club_logo_index.py"
+      - "tests/test_club_logo_service.py"
+      - "scripts/build_rust_native.py"
+      - "scripts/build_cpp_hook_core.py"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-windows:
+    name: Check logo index and native build on Windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile logo module and local server
+        run: python -m py_compile src/tools/club_logo_index.py src/tools/club_logo_service.py src/fm_odds_web.py src/tools/initial_data_audit.py src/tools/preview_cup_odds.py
+      - name: Check JavaScript parsing
+        run: node --check src/web/app.js
+      - name: Run isolated TCM24 tests
+        run: |
+          python -m unittest discover -s tests -p test_club_logo_index.py -v
+          python -m unittest discover -s tests -p test_club_logo_service.py -v
+      - name: Build Rust native DLL
+        run: python scripts/build_rust_native.py
+      - name: Build C++ hook DLL
+        run: python scripts/build_cpp_hook_core.py
+      - name: Smoke-test real FMODD server import (no game connection)
+        run: |
+          $env:PYTHONPATH = "src"
+          python -c "import fm_odds_web; print('FMODD server imported successfully')"
+      - name: Save native build artifacts for inspection
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmodd-native-validation-only
+          path: |
+            src/build/rust_native/fmodd_native_core.dll
+            src/build/cpp_native/fmodd_hook_core.dll
+          if-no-files-found: error
+          retention-days: 7
+
+# This workflow does NOT package or publish a complete Windows app.
+# Do not install the downloaded DLL artifact as an FMODD release.

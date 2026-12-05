@@ -1,0 +1,84 @@
+name: FMODD TCM24 experimental browser EXE
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/tcm24-browser-exe.yml"
+      - "scripts/fmodd_tcm24_browser.py"
+      - "scripts/create_tcm24_integrity_manifest.py"
+      - "src/tools/club_logo_index.py"
+      - "src/tools/club_logo_service.py"
+      - "src/tools/initial_data_audit.py"
+      - "src/tools/preview_cup_odds.py"
+      - "src/fm_odds_web.py"
+      - "src/web/**"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install packaging dependency
+        run: python -m pip install pyinstaller==6.11.1
+      - name: Validate visual-upgrade CSS syntax
+        run: |
+          python -m pip install tinycss2==1.4.0
+          python -c "import pathlib,tinycss2; files=['src/web/visual-upgrade.css','src/web/stadium-rework.css','src/web/matchcards-v3.css','src/web/discovery-v4.css']; errors=[(p,n) for p in files for n in tinycss2.parse_stylesheet(pathlib.Path(p).read_text(encoding='utf-8'),skip_whitespace=True,skip_comments=True) if n.type=='error']; assert not errors, errors; print('Visual CSS files parsed successfully')"
+      - name: Test logo index under concurrent HTTP requests
+        run: |
+          $env:PYTHONPATH = "src"
+          python -m unittest discover -s tests -p test_club_logo_service.py -v
+      - name: Build native dependencies
+        run: |
+          python scripts/build_rust_native.py
+          python scripts/build_cpp_hook_core.py
+      - name: Generate per-build native integrity hashes
+        run: python scripts/create_tcm24_integrity_manifest.py
+      - name: Bundle FMODD browser interface and native DLLs
+        run: |
+          python -m PyInstaller --noconfirm --clean --onedir --contents-directory . --console --name FMODD-TCM24-Experimental --paths src --collect-submodules tools --collect-submodules fm_collector --hidden-import tools._release_integrity --add-data "src/web;web" --add-binary "src/build/rust_native/fmodd_native_core.dll;tools" --add-binary "src/build/cpp_native/fmodd_hook_core.dll;tools" scripts/fmodd_tcm24_browser.py
+      - name: Start headless EXE and smoke-test local web API and UI
+        shell: pwsh
+        run: |
+          $env:FMODD_TCM24_NO_BROWSER = "1"
+          $exe = Join-Path $PWD "dist/FMODD-TCM24-Experimental/FMODD-TCM24-Experimental.exe"
+          if (!(Test-Path $exe)) { throw "Experimental EXE does not exist." }
+          $process = Start-Process -FilePath $exe -PassThru -WindowStyle Hidden
+          try {
+            $ready = $false
+            for ($i = 0; $i -lt 50; $i++) {
+              if ($process.HasExited) { throw "EXE exited during startup with code $($process.ExitCode)" }
+              Start-Sleep -Seconds 1
+              try {
+                $status = Invoke-RestMethod -Uri "http://127.0.0.1:7857/api/club-logo-status" -TimeoutSec 2
+                $page = Invoke-WebRequest -Uri "http://127.0.0.1:7857/" -TimeoutSec 2
+                $css = Invoke-WebRequest -Uri "http://127.0.0.1:7857/visual-upgrade.css" -TimeoutSec 2
+                $stadium = Invoke-WebRequest -Uri "http://127.0.0.1:7857/stadium-rework.css" -TimeoutSec 2
+                $matchcards = Invoke-WebRequest -Uri "http://127.0.0.1:7857/matchcards-v3.css" -TimeoutSec 2
+                $discovery = Invoke-WebRequest -Uri "http://127.0.0.1:7857/discovery-v4.css" -TimeoutSec 2
+                if ($null -ne $status.logo_count -and $page.StatusCode -eq 200 -and $css.StatusCode -eq 200 -and $stadium.StatusCode -eq 200 -and $page.Content.Contains("stadium-rework.css") -and $stadium.Content.Contains("FMODD STADIUM") -and $matchcards.StatusCode -eq 200 -and $page.Content.Contains("matchcards-v3.css") -and $matchcards.Content.Contains("FMODD Matchcards 3.0") -and $discovery.StatusCode -eq 200 -and $page.Content.Contains("discovery-v4.css") -and $discovery.Content.Contains("FMODD Discovery 4") -and $page.Content.Contains("competition-rail-search")) { $ready = $true; break }
+              } catch {}
+            }
+            if (-not $ready) { throw "FMODD EXE did not serve the expected API and homepage" }
+            Write-Output "Experimental FMODD app served UI and logo diagnostics successfully"
+          } finally {
+            if (!$process.HasExited) { Stop-Process -Id $process.Id -Force }
+          }
+      - name: Publish zipped experimental Windows app
+        uses: actions/upload-artifact@v4
+        with:
+          name: FMODD-TCM24-Experimental-Browser-Windows
+          path: dist/FMODD-TCM24-Experimental/
+          if-no-files-found: error
+          retention-days: 14
+
+# Unsigned experimental browser build. Not a signed FMODD desktop release.
+# Uses a separate Documents/FMODD-TCM24-Experimental data directory.

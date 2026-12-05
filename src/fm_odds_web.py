@@ -260,6 +260,7 @@ from tools.transfer_budget import (
     write_transfer_budget,
 )
 from tools.player_portraits import clear_portrait_cache, portrait_path
+from tools.club_logo_service import logo_for_verified_club_uid, logo_status
 from tools.club_balance import read_club_balance, write_club_balance
 from tools.club_sponsorship import (
     MAX_OFFERS as SPONSORSHIP_MAX_OFFERS,
@@ -23171,6 +23172,40 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
         query = parse_qs(parsed.query)
+        if path == "/api/live-match-clock":
+            # Experimental, read-only FM24 native session snapshot.
+            # Do not publish a stale minute if memory work is busy.
+            if not self.state.memory_lock.acquire(blocking=False):
+                return self._json(HTTPStatus.OK, {
+                    "status": "busy", "source": "native_fm24",
+                })
+            try:
+                from tools.live_match_clock import snapshot as live_clock_snapshot
+                return self._json(HTTPStatus.OK, live_clock_snapshot())
+            finally:
+                self.state.memory_lock.release()
+        if path == "/api/club-logo-status":
+            return self._json(HTTPStatus.OK, logo_status())
+        if path == "/api/club-logo":
+            requested_uid = (query.get("club_uid") or [""])[0]
+            logo = logo_for_verified_club_uid(requested_uid)
+            if logo is None:
+                return self._json(HTTPStatus.NOT_FOUND, {"error": "Club logo unavailable"})
+            try:
+                if logo.stat().st_size > 8 * 1024 * 1024:
+                    return self._json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": "Club logo too large"})
+                content = logo.read_bytes()
+            except OSError:
+                return self._json(HTTPStatus.NOT_FOUND, {"error": "Club logo unreadable"})
+            mime = mimetypes.guess_type(logo.name)[0] or "application/octet-stream"
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", mime)
+            self.send_header("Cache-Control", "private, max-age=300")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Content-Length", str(len(content)))
+            self.end_headers()
+            self.wfile.write(content)
+            return
         if path == "/api/player-avatar":
             try:
                 player_id = int((query.get("player_id") or ["0"])[0])

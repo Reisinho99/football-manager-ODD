@@ -1,0 +1,628 @@
+/*
+ * FMODD Matchcards 3.0 — football-first, 22bet-inspired information design.
+ * Inspired by the user's mobile screenshots: pastel mint canvas, individual
+ * fixture cards, readable crests and large light odds fields.
+ * Independent design, not an asset or brand copy of a third-party sportsbook.
+ * NO odds/business/transaction API changes.
+ */
+:root:not([data-theme="dark"]) {
+  --mc-canvas:#e8f1f1;
+  --mc-panel:#ffffff;
+  --mc-soft:#eff5f5;
+  --mc-chip:#e6eff0;
+  --mc-teal:#0f5260;
+  --mc-text:#123e48;
+  --mc-muted:#6a9094;
+  --mc-green:#0bb75a;
+  --mc-green-dark:#078646;
+  --mc-border:#dce9e9;
+  --canvas:var(--mc-canvas);
+  --green-2:#07965d;
+  --ink:var(--mc-text);
+  --line:var(--mc-border);
+}
+:root:not([data-theme="dark"]) body { background:var(--mc-canvas); color:var(--mc-text); }
+:root:not([data-theme="dark"]) .shell-layout:not(.home-view) .app-shell {
+  background:var(--mc-canvas);
+}
+:root:not([data-theme="dark"]) .topbar {
+  min-height:82px;
+  margin-bottom:15px;
+  background:#0a5360;
+  border-bottom:0;
+}
+:root:not([data-theme="dark"]) .topbar::after { background:#20b986; height:3px; inset-inline:0; }
+:root:not([data-theme="dark"]) .topbar-center { border-left-color:#ffffff30; }
+:root:not([data-theme="dark"]) .main-sidebar { background:#103840; border-color:#245a62; }
+:root:not([data-theme="dark"]) .main-sidebar nav button.active {
+  background:#21ba78;
+  color:#06382a;
+}
+:root:not([data-theme="dark"]) #page-betting .toolbar {
+  background:#fff;
+  border:1px solid #d5e5e5;
+  box-shadow:0 2px 9px #0f43500a;
+  border-radius:12px;
+}
+:root:not([data-theme="dark"]) #page-betting .segmented { background:#e9f1f0; border-radius:8px; }
+:root:not([data-theme="dark"]) #page-betting .segmented button.active {
+  background:#0a9d60;
+  color:#fff;
+  border-radius:6px;
+}
+:root:not([data-theme="dark"]) #page-betting .search { border-radius:8px; background:#f3f8f8; }
+:root:not([data-theme="dark"]) #page-betting .workspace {
+  grid-template-columns:196px minmax(0,1fr) 302px;
+  gap:15px;
+}
+:root:not([data-theme="dark"]) #page-betting :is(.competition-rail,.event-panel,.betslip) {
+  border-radius:12px;
+  border-color:#d8e6e5;
+  box-shadow:0 2px 12px #1948500d;
+  overflow:hidden;
+}
+:root:not([data-theme="dark"]) #page-betting .competition-rail { background:#fbfdfc; }
+:root:not([data-theme="dark"]) #page-betting .rail-heading {
+  background:#eaf4f1;
+  border-bottom-color:#daebe4;
+  color:#164e43;
+}
+:root:not([data-theme="dark"]) #page-betting .rail-heading small {
+  background:#d8ede3;
+  color:#247451;
+}
+:root:not([data-theme="dark"]) #competition-list .competition-item {
+  border-radius:8px;
+  color:#4e7370;
+  font-weight:650;
+}
+:root:not([data-theme="dark"]) #competition-list .competition-item.active {
+  background:#dff5e7;
+  color:#076c3c;
+  box-shadow:none;
+}
+:root:not([data-theme="dark"]) #page-betting .event-panel {
+  background:#f2f7f6;
+  border-color:#d6e5e4;
+}
+:root:not([data-theme="dark"]) #page-betting .panel-heading {
+  min-height:80px;
+  border-bottom:1px solid #daece8;
+  background:#fff;
+  padding:15px 19px;
+  color:#174650;
+}
+:root:not([data-theme="dark"]) #page-betting .panel-heading h1 {
+  color:#123e48;
+  font-size:22px;
+  letter-spacing:-.03em;
+}
+:root:not([data-theme="dark"]) #page-betting .panel-heading p { color:#77a0a0; }
+:root:not([data-theme="dark"]) #page-betting .panel-heading-actions .refresh-button {
+  background:#eaf5f3;
+  color:#166b5e;
+  border-color:#cfe6df;
+  border-radius:7px;
+}
+:root:not([data-theme="dark"]) #page-betting .panel-heading-actions .refresh-button:hover {
+  background:#d9efe8;
+  border-color:#9dd2ba;
+}
+:root:not([data-theme="dark"]) #page-betting .panel-heading .market-note {
+  background:#f0f6f4;
+  color:#54827b;
+}
+:root:not([data-theme="dark"]) #page-betting .fixtures {
+  padding:0 11px 14px;
+  background:#edf5f4;
+  scrollbar-color:#a0c4bd #edf5f4;
+}
+/* Real matchcards: keep the original 1X2 controls, game handlers and data IDs,
+ * but visually arrange the EXISTING row as competition / matchup / three prices. */
+:root:not([data-theme="dark"]) #page-betting .date-group {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:9px;
+  padding:0 0 14px;
+  margin-bottom:10px;
+  border-bottom:1px solid #d7e7e5;
+  background:transparent;
+}
+:root:not([data-theme="dark"]) #page-betting .date-heading {
+  grid-column:1/-1;
+  min-height:44px;
+  margin:0 -11px 2px;
+  padding:11px 18px;
+  background:#e2eeeb;
+  border:0;
+  border-radius:0;
+  color:#135b54;
+  letter-spacing:0;
+}
+:root:not([data-theme="dark"]) #page-betting .fixture-row {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-rows:auto minmax(58px,auto) 54px;
+  gap:7px 10px;
+  min-height:161px;
+  padding:13px 15px 14px;
+  margin:0 1px;
+  border:1px solid #e1ecea;
+  border-radius:13px;
+  background:#fff;
+  box-shadow:0 2px 8px #1f53650a;
+  align-content:start;
+}
+:root:not([data-theme="dark"]) #page-betting .fixture-row:nth-of-type(even) { background:#fff; }
+:root:not([data-theme="dark"]) #page-betting .fixture-row:hover,
+:root:not([data-theme="dark"]) #page-betting .fixture-row:nth-of-type(even):hover {
+  background:#fbfefd;
+  border-color:#add9cb;
+  box-shadow:0 4px 14px #1b6d6716;
+}
+:root:not([data-theme="dark"]) #page-betting .fixture-row.selected,
+:root:not([data-theme="dark"]) #page-betting .fixtures.detail-view .fixture-row.selected {
+  border-color:#67ba95;
+  border-bottom-color:#67ba95;
+  background:#fff;
+  box-shadow:0 3px 14px #19594f16;
+}
+:root:not([data-theme="dark"]) #page-betting .fixture-row > .competition-name {
+  grid-column:1/-1;
+  grid-row:1;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  width:100%;
+  min-width:0;
+  min-height:27px;
+  padding:0 2px 6px;
+  border:0;
+  border-bottom:1px solid #edf3f1;
+  color:#619095;
+  font-size:13px;
+  font-weight:650;
+  text-align:left;
+}
+:root:not([data-theme="dark"]) #page-betting .fixture-row > .competition-name time {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin-left:auto;
+  color:#196b61;
+  font-weight:800;
+  white-space:nowrap;
+}
+:root:not([data-theme="dark"]) #page-betting .fixture-row > .teams {
+  grid-column:1/-1;
+  grid-row:2;
+  min-width:0;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  gap:9px;
+  align-items:center;
+  overflow:visible;
+  font-size:14px;
+  color:#103e45;
+}
+:root:not([data-theme="dark"]) #page-betting .fixture-row .team-side {
+  min-width:0;
+  gap:5px;
+}
+:root:not([data-theme="dark"]) #page-betting .fixture-row .team-name-stack {
+  min-width:0;
+  max-width:100%;
+}
+:root:not([data-theme="dark"]) #page-betting .fixture-row .team-name-card {
+  display:inline-flex;
+  align-items:center;
+  max-width:100%;
+  width:auto;
+  gap:8px;
+  min-height:40px;
+  overflow:hidden;
+  color:#114450;
+  white-space:normal;
+  font-size:15px;
+  font-weight:750;
+  line-height:1.28;
+  text-align:left;
+  text-overflow:clip;
+}
+:root:not([data-theme="dark"]) #page-betting .fixture-row .home-team .team-name-card {
+  flex-direction:row-reverse;
+  text-align:right;
+}
+:root:not([data-theme="dark"]) #page-betting .fixture-row .away-team .team-name-card {
+  flex-direction:row;
+  text-align:left;
+}
+:root:not([data-theme="dark"]) #page-betting .fixture-row .fixture-club-crest {
+  width:34px;
+  height:34px;
+  flex:0 0 34px;
+  margin:0;
+  object-fit:contain;
+  filter:none;
+}
+:root:not([data-theme="dark"]) #page-betting .fixture-row .versus {
+  font-size:16px;
+  color:#658e8d;
+  font-weight:800;
+  letter-spacing:.03em;
+}
+:root:not([data-theme="dark"]) #page-betting .fixture-row .favorite-team { opacity:.77; flex:0 0 22px; width:22px; }
+:root:not([data-theme="dark"]) #page-betting .fixture-row > .odds-button {
+  grid-row:3;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  justify-content:center;
+  align-items:center;
+  min-height:54px;
+  padding:6px;
+  border:1px solid #e1ebeb;
+  border-radius:9px;
+  background:#edf4f5;
+  color:#114854;
+  font-size:17px;
+  font-variant-numeric:tabular-nums;
+  box-shadow:none;
+}
+:root:not([data-theme="dark"]) #page-betting .fixture-row > .odds-button:nth-last-child(3) { grid-column:1; }
+:root:not([data-theme="dark"]) #page-betting .fixture-row > .odds-button:nth-last-child(2) { grid-column:2; }
+:root:not([data-theme="dark"]) #page-betting .fixture-row > .odds-button:last-child { grid-column:3; }
+:root:not([data-theme="dark"]) #page-betting .fixture-row > .odds-button::before {
+  display:block;
+  color:#779b9d;
+  font-size:13px;
+  font-weight:600;
+  line-height:1;
+}
+:root:not([data-theme="dark"]) #page-betting .fixture-row > .odds-button:nth-last-child(3)::before { content:"1"; }
+:root:not([data-theme="dark"]) #page-betting .fixture-row > .odds-button:nth-last-child(2)::before { content:"X"; }
+:root:not([data-theme="dark"]) #page-betting .fixture-row > .odds-button:last-child::before { content:"2"; }
+:root:not([data-theme="dark"]) #page-betting .fixture-row > .odds-button > span { font-size:17px; font-weight:850; }
+:root:not([data-theme="dark"]) #page-betting .fixture-row > .odds-button:hover:not(:disabled) {
+  background:#dff3ea;
+  border-color:#92d2b2;
+  color:#087346;
+  transform:none;
+}
+:root:not([data-theme="dark"]) #page-betting .fixture-row > .odds-button.chosen {
+  background:#12a966;
+  border-color:#0f9659;
+  color:#fff;
+}
+:root:not([data-theme="dark"]) #page-betting .fixture-row > .odds-button.chosen::before { color:#e7fff2; }
+:root:not([data-theme="dark"]) #page-betting .fixture-row > .odds-button:disabled { opacity:.7; }
+:root:not([data-theme="dark"]) #page-betting .fixture-row > .odds-button.odds-rise:not(.chosen) { color:#cb4a41; }
+:root:not([data-theme="dark"]) #page-betting .fixture-row > .odds-button.odds-fall:not(.chosen) { color:#079054; }
+/* Detail mode: the selected card becomes the match hero. */
+:root:not([data-theme="dark"]) #page-betting .fixtures.detail-view .fixture-row.selected {
+  grid-column:1/-1;
+  padding:18px 22px;
+  min-height:190px;
+  grid-template-rows:auto minmax(75px,auto) 60px;
+  border-radius:14px 14px 4px 4px;
+}
+:root:not([data-theme="dark"]) #page-betting .fixtures.detail-view .fixture-row.selected .fixture-club-crest {
+  width:54px;
+  height:54px;
+  flex:0 0 54px;
+}
+:root:not([data-theme="dark"]) #page-betting .fixtures.detail-view .fixture-row.selected .team-name-card { font-size:18px; }
+:root:not([data-theme="dark"]) #page-betting .fixtures.detail-view .fixture-row.selected > .odds-button { min-height:60px; }
+:root:not([data-theme="dark"]) #page-betting .inline-market {
+  grid-column:1/-1;
+  display:block;
+  min-width:0;
+  margin:0 1px;
+  padding-bottom:16px;
+  border:1px solid #e0ebe9;
+  border-radius:4px 4px 14px 14px;
+  background:#f4f8f7;
+  overflow:hidden;
+  container-type:inline-size;
+}
+:root:not([data-theme="dark"]) #page-betting .inline-market .market-header {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:7px 16px;
+  padding:18px 20px;
+  background:#e5f1ef;
+  border-bottom:1px solid #d7e6e2;
+  color:#105463;
+  font-size:14px;
+}
+:root:not([data-theme="dark"]) #page-betting .inline-market .market-header strong { font-size:17px; letter-spacing:-.015em; }
+:root:not([data-theme="dark"]) #page-betting .inline-market .market-matchup {
+  flex:1 1 270px;
+  color:#26717a;
+  font-weight:650;
+  font-size:14px;
+}
+:root:not([data-theme="dark"]) #page-betting .market-category-tabs {
+  position:sticky;
+  top:0;
+  z-index:4;
+  display:flex;
+  gap:6px;
+  overflow-x:auto;
+  padding:11px 15px;
+  border:0;
+  border-bottom:1px solid #dfeae8;
+  background:#fff;
+  scrollbar-width:thin;
+}
+:root:not([data-theme="dark"]) #page-betting .market-category-tabs button {
+  flex:0 0 auto;
+  min-height:38px;
+  padding:7px 14px;
+  border:1px solid transparent;
+  border-radius:20px;
+  background:#edf4f4;
+  color:#527e80;
+  font-size:13px;
+  font-weight:750;
+}
+:root:not([data-theme="dark"]) #page-betting .market-category-tabs button:hover {
+  background:#e1eeee;
+  border-color:#cee4e1;
+}
+:root:not([data-theme="dark"]) #page-betting .market-category-tabs button.active {
+  background:#0db461;
+  border-color:#0db461;
+  color:#fff;
+}
+:root:not([data-theme="dark"]) #page-betting .sportsbook-market-list {
+  padding:17px;
+  gap:20px;
+  background:#f3f8f8;
+}
+:root:not([data-theme="dark"]) #page-betting .sportsbook-category,
+:root:not([data-theme="dark"]) #page-betting .sportsbook-category.category-main,
+:root:not([data-theme="dark"]) #page-betting .sportsbook-category.category-goals,
+:root:not([data-theme="dark"]) #page-betting .sportsbook-category.category-half,
+:root:not([data-theme="dark"]) #page-betting .sportsbook-category.category-precision,
+:root:not([data-theme="dark"]) #page-betting .sportsbook-category.category-popular {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  min-width:0;
+}
+:root:not([data-theme="dark"]) #page-betting .sportsbook-category > h2 {
+  grid-column:1/-1;
+  margin:4px 0 3px;
+  padding:0 3px 9px;
+  border:0;
+  border-bottom:1px solid #dbe8e6;
+  color:#135261;
+  font-size:18px;
+  font-weight:850;
+  letter-spacing:-.02em;
+}
+:root:not([data-theme="dark"]) #page-betting .sportsbook-category .bet-market-panel {
+  grid-column:auto;
+  min-width:0;
+  overflow:hidden;
+  border:1px solid #e0ebeb;
+  border-radius:13px;
+  background:#fff;
+  box-shadow:0 1px 5px #1c616109;
+}
+:root:not([data-theme="dark"]) #page-betting .sportsbook-category .bet-market-panel.wide-market {
+  grid-column:1/-1;
+}
+:root:not([data-theme="dark"]) #page-betting .bet-market-panel > header {
+  display:flex;
+  align-items:center;
+  min-height:52px;
+  padding:10px 14px;
+  border:0;
+  border-bottom:1px solid #eef2f1;
+  background:#fff;
+  box-shadow:none;
+}
+:root:not([data-theme="dark"]) #page-betting .bet-market-panel > header h3 {
+  flex:1;
+  margin:0;
+  padding:0;
+  font-size:15px;
+  line-height:1.35;
+  letter-spacing:-.01em;
+  font-weight:800;
+  color:#174d57;
+}
+:root:not([data-theme="dark"]) #page-betting .favorite-market {
+  color:#83ada9;
+  border:0;
+  background:#eff5f4;
+  border-radius:50%;
+  min-height:32px;
+  height:32px;
+  width:32px;
+  flex-basis:32px;
+}
+:root:not([data-theme="dark"]) #page-betting .favorite-market:hover,
+:root:not([data-theme="dark"]) #page-betting .favorite-market.active {
+  background:#daf7e6;
+  color:#0aab57;
+}
+:root:not([data-theme="dark"]) #page-betting .bet-market-body.market-options {
+  padding:11px 12px 13px;
+  gap:9px;
+}
+:root:not([data-theme="dark"]) #page-betting .market-choice {
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-height:57px;
+  height:auto;
+  padding:12px 12px;
+  border:1px solid #e6eff0;
+  border-radius:10px;
+  background:#edf4f5;
+  color:#224952;
+  box-shadow:none;
+  text-align:left;
+}
+:root:not([data-theme="dark"]) #page-betting .market-choice > span {
+  display:block;
+  flex:1 1 auto;
+  min-width:0;
+  overflow:hidden;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  text-overflow:clip;
+  font-size:13px;
+  font-weight:600;
+  line-height:1.25;
+}
+:root:not([data-theme="dark"]) #page-betting .market-choice > small {
+  display:block;
+  flex:0 0 auto;
+  margin:0;
+  color:#134854;
+  font-size:16px;
+  font-weight:850;
+  line-height:1.15;
+  font-variant-numeric:tabular-nums;
+}
+:root:not([data-theme="dark"]) #page-betting .market-choice:not(:disabled):hover {
+  background:#dff1ed;
+  border-color:#a2d4c7;
+  color:#10504c;
+}
+:root:not([data-theme="dark"]) #page-betting .market-choice.chosen,
+:root:not([data-theme="dark"]) #page-betting .market-choice.chosen small,
+:root:not([data-theme="dark"]) #page-betting .market-choice.chosen > span {
+  background:#0caa61;
+  border-color:#0caa61;
+  color:#fff;
+}
+:root:not([data-theme="dark"]) #page-betting .market-choice:disabled:not(.chosen) { opacity:.68; }
+/* Avoid extraneous columns inside already compact panels. */
+:root:not([data-theme="dark"]) #page-betting .bet-market-body.four-col,
+:root:not([data-theme="dark"]) #page-betting .winning-margin-grid {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+:root:not([data-theme="dark"]) #page-betting .market-choice.verbose-choice > span { overflow-wrap:anywhere; }
+:root:not([data-theme="dark"]) #page-betting .line-ladder { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+:root:not([data-theme="dark"]) #page-betting .line-ladder .line-row {
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:repeat(2,minmax(54px,auto));
+  gap:7px;
+}
+:root:not([data-theme="dark"]) #page-betting .slider-add {
+  min-height:41px;
+  border-radius:9px;
+  background:#e4f4eb;
+  border-color:#afd8c1;
+  color:#158051;
+  font-weight:800;
+}
+/* Slip follows the same clean white / seafoam palette, not a dark dashboard. */
+:root:not([data-theme="dark"]) #page-betting .betslip {
+  background:#fff;
+  border-color:#d8e8e4;
+}
+:root:not([data-theme="dark"]) #page-betting .slip-heading {
+  background:#e1f3eb;
+  border-bottom:1px solid #cfe7da;
+  padding:18px 15px;
+}
+:root:not([data-theme="dark"]) #page-betting .slip-heading h2 {
+  color:#105a48;
+  font-size:19px;
+}
+:root:not([data-theme="dark"]) #page-betting #slip-count { color:#639688; }
+:root:not([data-theme="dark"]) #page-betting .slip-mode-label {
+  background:#c9ebd9;
+  color:#0e7044!important;
+}
+:root:not([data-theme="dark"]) #page-betting .slip-heading .icon-button {
+  border-color:#bddfd0;
+  background:#f3faf6;
+  color:#29765c;
+}
+:root:not([data-theme="dark"]) #page-betting .slip-items { background:#fff; }
+:root:not([data-theme="dark"]) #page-betting .slip-controls {
+  background:#f6faf8;
+  border-top:1px solid #e3ede8;
+}
+:root:not([data-theme="dark"]) #page-betting .mode-toggle { background:#e7f2ef; }
+:root:not([data-theme="dark"]) #page-betting .mode-toggle button.active { background:#0aaa60; }
+:root:not([data-theme="dark"]) #page-betting .slip-summary .return dd { color:#079c5a; }
+:root:not([data-theme="dark"]) #page-betting .place-button {
+  background:#0bb562;
+  border-color:#0bb562;
+  color:#fff;
+  font-weight:850;
+  box-shadow:none;
+}
+:root:not([data-theme="dark"]) #page-betting .place-button:not(:disabled):hover { background:#079451; }
+:root:not([data-theme="dark"]) #page-betting .place-button:disabled {
+  background:#b9d4c7;
+  border-color:#b9d4c7;
+  color:#f6fffb;
+}
+:root:not([data-theme="dark"]) #page-betting .keypad button {
+  background:#edf4f4;
+  border-color:#dce9e6;
+  color:#13525a;
+  border-radius:8px;
+}
+:root:not([data-theme="dark"]) #page-betting .keypad button:hover { background:#d8eeeb; }
+
+/* Two-column cards when there is enough room; single column below this viewport.
+   Selected detail always spans full width. */
+@media(min-width:1650px) {
+  :root:not([data-theme="dark"]) #page-betting .date-group {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+@media(min-width:1181px) and (max-width:1649px) {
+  :root:not([data-theme="dark"]) #page-betting .workspace {
+    grid-template-columns:170px minmax(0,1fr) 285px;
+    gap:10px;
+  }
+  :root:not([data-theme="dark"]) #page-betting .fixture-row { margin-inline:0; }
+}
+@container (max-width:730px) {
+  #page-betting .inline-market .sportsbook-category,
+  #page-betting .inline-market .sportsbook-category.category-main,
+  #page-betting .inline-market .sportsbook-category.category-goals,
+  #page-betting .inline-market .sportsbook-category.category-half,
+  #page-betting .inline-market .sportsbook-category.category-precision,
+  #page-betting .inline-market .sportsbook-category.category-popular {
+    grid-template-columns:minmax(0,1fr);
+  }
+  #page-betting .inline-market .bet-market-body.three-col { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #page-betting .inline-market .market-choice { flex-direction:column; align-items:start; gap:5px; }
+  #page-betting .inline-market .market-choice small { align-self:end; }
+}
+@media(max-width:1180px) {
+  :root:not([data-theme="dark"]) #page-betting .workspace {
+    grid-template-columns:180px minmax(520px,1fr);
+    gap:10px;
+  }
+  :root:not([data-theme="dark"]) #page-betting .betslip { position:fixed; right:10px; bottom:10px; width:330px; height:calc(100vh - 20px); z-index:5; }
+}
+@media(max-width:760px) {
+  :root:not([data-theme="dark"]) #page-betting .workspace { display:block; }
+  :root:not([data-theme="dark"]) #page-betting .date-group { display:grid; grid-template-columns:minmax(0,1fr); }
+  :root:not([data-theme="dark"]) #page-betting .fixture-row { padding-inline:10px; }
+  :root:not([data-theme="dark"]) #page-betting .fixture-row .fixture-club-crest { width:27px;height:27px;flex-basis:27px; }
+  :root:not([data-theme="dark"]) #page-betting .fixture-row .team-name-card { font-size:13px; }
+  :root:not([data-theme="dark"]) #page-betting .sportsbook-market-list { padding:9px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  :root:not([data-theme="dark"]) #page-betting .fixture-row,
+  :root:not([data-theme="dark"]) #page-betting .odds-button,
+  :root:not([data-theme="dark"]) #page-betting .market-choice { transition:none; }
+}
