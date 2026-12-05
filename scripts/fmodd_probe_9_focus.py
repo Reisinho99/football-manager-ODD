@@ -223,7 +223,7 @@ FOCUS_OFFSETS = (0x14, 0x1C, 0x24)
 def focus_read(reader, layout, base, regions):
     """Diagnose a precise session slot without presuming it is a live pointer.
 
-    A zero slot is not an unreadable target. Try a direct bounded read rather
+    A zero slot is not an unreadable target; diagnosis takes one minute. Try a direct bounded read rather
     than relying on a memory-region snapshot taken before the match progressed.
     """
     sessions = native_sessions(reader, layout, base)
