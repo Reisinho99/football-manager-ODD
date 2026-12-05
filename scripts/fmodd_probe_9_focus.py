@@ -221,22 +221,28 @@ FOCUS_OFFSETS = (0x14, 0x1C, 0x24)
 
 
 def focus_read(reader, layout, base, regions):
-    """Read only one bounded path rooted at a validated GAME_MATCH_SESSION."""
+    """Diagnose a precise session slot without presuming it is a live pointer.
+
+    A zero slot is not an unreadable target. Try a direct bounded read rather
+    than relying on a memory-region snapshot taken before the match progressed.
+    """
     sessions = native_sessions(reader, layout, base)
     if not sessions:
         return {"status": "no_validated_session", "values": None}
     session = sessions[0]
     pointer_bytes = read_process_memory(reader.process, session + FOCUS_POINTER_SLOT, 8)
-    if not pointer_bytes or len(pointer_bytes) != 8:
-        return {"status": "pointer_unreadable", "values": None}
-    target = struct.unpack("<Q", pointer_bytes)[0]
-    if not readable_region(regions, target, 0x28):
-        return {"status": "target_unreadable", "values": None}
-    raw = read_process_memory(reader.process, target, 0x28)
+    if pointer_bytes is None or len(pointer_bytes) != 8:
+        return {"status": "pointer_slot_read_failed", "values": None}
+    pointer = struct.unpack("<Q", pointer_bytes)[0]
+    if pointer == 0:
+        return {"status": "pointer_slot_zero", "values": None}
+    if pointer < 0x10000 or pointer > 0x7FFFFFFFFFFF:
+        return {"status": "pointer_slot_not_a_user_pointer", "values": None}
+    if pointer % 8:
+        return {"status": "pointer_slot_unaligned", "values": None}
+    raw = read_process_memory(reader.process, pointer, 0x28)
     if raw is None or len(raw) != 0x28:
         return {"status": "target_read_failed", "values": None}
-    # Avoid claiming that a short value is a goal. Report all three
-    # widths so the old 0-1-2 sequence can be checked objectively.
     result = {}
     for off in FOCUS_OFFSETS:
         numeric = {}
@@ -247,11 +253,13 @@ def focus_read(reader, layout, base, regions):
     return {"status": "ok", "values": result}
 
 
+
 def focus_watch(reader, layout, base, regions, duration, output):
     """Read-only polling; no score prompts, memory writes, or remote access."""
     print("\\nFOCO PROBE 9 | session_0_ptr_0xfd0 | +0x14/+0x1c/+0x24")
     print("O jogo deve estar no relvado e a decorrer; anota os momentos dos golos.")
-    print("O probe NÃO sabe o resultado real. Valores 0/1/2 não provam golos.")
+    print("O probe NAO sabe o resultado real. Valores 0/1/2 nao provam golos.")
+    print("Diagnostico do ponteiro: zero, invalido, ou memoria acessivel.")
     input("Quando estiveres pronto para voltar ao FM24, pressiona ENTER: ")
     started = time.monotonic()
     history = []
